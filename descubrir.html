@@ -920,6 +920,8 @@ async function swipe(action) {
 
       /* Crear Match si todavía no existe */
 
+      let createdNewMatch = false;
+
       if (!match) {
 
         const result =
@@ -939,19 +941,36 @@ async function swipe(action) {
           result.error;
 
 
-        if (matchError) {
+        if (matchError || !match) {
 
           console.error(matchError);
 
           alert(
             "Like guardado, pero no se pudo crear el Match: " +
-            matchError.message
+            (matchError?.message || "Error desconocido")
           );
 
           return;
         }
+
+        createdNewMatch = true;
       }
 
+      if (createdNewMatch) {
+        const { error: requestError } = await client
+          .from("match_message_requests")
+          .insert({
+            match_id: match.id,
+            requester_id: user.id,
+            recipient_id: profile.id
+          });
+
+        if (requestError) {
+          console.error("Match creado, pero falló la solicitud:", requestError);
+          alert("Se creó el Match, pero no se pudo enviar la solicitud. Podés volver a intentarlo desde Mis mensajes.");
+          return;
+        }
+      }
 
       /* Mostrar Match */
 
@@ -1056,11 +1075,7 @@ $("messageBtn").onclick =
       return;
     }
 
-    window.location.href =
-      "conversacion.html?user=" +
-      encodeURIComponent(
-        selected.id
-      );
+    window.location.href = "chat.html";
   };
 
 
