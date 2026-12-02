@@ -941,7 +941,22 @@ async function swipe(action) {
           result.error;
 
 
-        if (matchError || !match) {
+        if (matchError?.code === "23505") {
+          const { data: racedMatch, error: raceError } = await client
+            .from("matches")
+            .select("id")
+            .eq("user1_id", ids[0])
+            .eq("user2_id", ids[1])
+            .maybeSingle();
+
+          if (raceError || !racedMatch) {
+            console.error("No se pudo recuperar el Match creado en paralelo:", raceError);
+            alert("No se pudo completar el Match. Actualizá e intentá nuevamente.");
+            return;
+          }
+
+          match = racedMatch;
+        } else if (matchError || !match) {
 
           console.error(matchError);
 
@@ -965,7 +980,7 @@ async function swipe(action) {
             recipient_id: profile.id
           });
 
-        if (requestError) {
+        if (requestError && requestError.code !== "23505") {
           console.error("Match creado, pero falló la solicitud:", requestError);
           alert("Se creó el Match, pero no se pudo enviar la solicitud. Podés volver a intentarlo desde Mis mensajes.");
           return;
