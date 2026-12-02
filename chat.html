@@ -1164,7 +1164,7 @@ async function respondToMatchRequest(requestId, decision){
   const request = matchRequests.find(item => item.id === requestId);
   if(!request || request.recipient_id !== currentUser.id || request.status !== "pending") return;
 
-  const button = requestListEl.querySelector(`[data-request-id="${CSS.escape(requestId)}"][data-request-action="${decision}"]`);
+  const button = Array.from(requestListEl.querySelectorAll("[data-request-action]")).find(item => item.dataset.requestId === requestId && item.dataset.requestAction === decision);
   if(button) button.disabled = true;
 
   const status = decision === "accept" ? "accepted" : "rejected";
