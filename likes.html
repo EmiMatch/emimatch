@@ -1002,42 +1002,44 @@
 
             if (!existingMatch) {
               const {
+                data: createdMatch,
                 error: matchError
               } = await db
                 .from("matches")
                 .insert({
                   user1_id: a,
                   user2_id: b
+                })
+                .select("id")
+                .single();
+
+              if (matchError || !createdMatch) {
+                console.error("Error creando Match:", matchError);
+                buttons.forEach(button => { button.disabled = false; });
+                notice("No se pudo crear el Match.", true);
+                return;
+              }
+
+              const { error: requestError } = await db
+                .from("match_message_requests")
+                .insert({
+                  match_id: createdMatch.id,
+                  requester_id: me.id,
+                  recipient_id: id
                 });
 
-              if (
-                matchError &&
-                matchError.code !== "23505"
-              ) {
-                console.error(
-                  "Error creando Match:",
-                  matchError
-                );
-
-                buttons.forEach(button => {
-                  button.disabled = false;
-                });
-
-                notice(
-                  "No se pudo crear el Match.",
-                  true
-                );
-
+              if (requestError) {
+                console.error("Match creado, pero falló la solicitud:", requestError);
+                buttons.forEach(button => { button.disabled = false; });
+                notice("Se creó el Match, pero no se pudo enviar la solicitud. Actualizá e intentá nuevamente.", true);
                 return;
               }
             }
 
-            notice("💕 ¡Hicieron Match!");
+            notice("💕 ¡Hicieron Match! Solicitud enviada.");
 
             setTimeout(() => {
-              window.location.href =
-                "conversacion.html?user=" +
-                encodeURIComponent(id);
+              window.location.href = "chat.html";
             }, 700);
 
             return;
