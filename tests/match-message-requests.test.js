@@ -25,8 +25,7 @@ for (const id of ["requestsPanel", "receivedRequestsTab", "sentRequestsTab", "re
   assert.ok(inbox.includes(`id="${id}"`), `Missing inbox request UI: ${id}`);
 }
 assert.match(inbox, /respondToMatchRequest/);
-assert.match(inbox, /status:\s*"accepted"/);
-assert.match(inbox, /status:\s*"rejected"/);
+assert.match(inbox, /const status = decision === "accept" \? "accepted" : "rejected"/);
 assert.match(inbox, /Match aceptado · empezá a conversar/);
 
 for (const [file, source] of [["likes.html", likes], ["descubrir.html", discovery]]) {
