@@ -8,6 +8,8 @@ const root = path.resolve(__dirname, "..");
 const read = file => fs.readFileSync(path.join(root, file), "utf8");
 
 const migration = read("supabase/migrations/20261202022922_match_message_requests.sql");
+const realtimeMigration = read("supabase/migrations/20261202023324_match_message_requests_realtime.sql");
+const pendingOnlyMigration = read("supabase/migrations/20261202023352_match_message_requests_insert_pending_only.sql");
 const inbox = read("chat.html");
 const likes = read("likes.html");
 const discovery = read("descubrir.html");
@@ -20,6 +22,9 @@ assert.match(migration, /recipient_id = \(select auth\.uid\(\)\)/i);
 assert.match(migration, /prevent_messages_before_match_request_acceptance/i);
 assert.match(migration, /MATCH_REQUEST_PENDING/);
 assert.match(migration, /MATCH_REQUEST_REJECTED/);
+assert.match(realtimeMigration, /alter publication supabase_realtime add table public\.match_message_requests/i);
+assert.match(pendingOnlyMigration, /and status = 'pending'/i);
+assert.match(pendingOnlyMigration, /and responded_at is null/i);
 
 for (const id of ["requestsPanel", "receivedRequestsTab", "sentRequestsTab", "requestList"]) {
   assert.ok(inbox.includes(`id="${id}"`), `Missing inbox request UI: ${id}`);
