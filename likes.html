@@ -1001,10 +1001,8 @@
             }
 
             if (!existingMatch) {
-              const {
-                data: createdMatch,
-                error: matchError
-              } = await db
+              let createdMatch = null;
+              const result = await db
                 .from("matches")
                 .insert({
                   user1_id: a,
@@ -1013,11 +1011,27 @@
                 .select("id")
                 .single();
 
-              if (matchError || !createdMatch) {
-                console.error("Error creando Match:", matchError);
+              if (result.error?.code === "23505") {
+                const { data: racedMatch, error: raceError } = await db
+                  .from("matches")
+                  .select("id")
+                  .eq("user1_id", a)
+                  .eq("user2_id", b)
+                  .maybeSingle();
+                if (raceError || !racedMatch) {
+                  console.error("No se pudo recuperar el Match creado en paralelo:", raceError);
+                  buttons.forEach(button => { button.disabled = false; });
+                  notice("No se pudo completar el Match. Actualizá e intentá nuevamente.", true);
+                  return;
+                }
+                createdMatch = racedMatch;
+              } else if (result.error || !result.data) {
+                console.error("Error creando Match:", result.error);
                 buttons.forEach(button => { button.disabled = false; });
                 notice("No se pudo crear el Match.", true);
                 return;
+              } else {
+                createdMatch = result.data;
               }
 
               const { error: requestError } = await db
@@ -1028,7 +1042,7 @@
                   recipient_id: id
                 });
 
-              if (requestError) {
+              if (requestError && requestError.code !== "23505") {
                 console.error("Match creado, pero falló la solicitud:", requestError);
                 buttons.forEach(button => { button.disabled = false; });
                 notice("Se creó el Match, pero no se pudo enviar la solicitud. Actualizá e intentá nuevamente.", true);
