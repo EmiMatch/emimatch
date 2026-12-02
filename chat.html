@@ -1124,6 +1124,16 @@ function renderMatchRequests(){
   sentRequestsTab.classList.toggle("active", activeRequestTab === "sent");
   sentRequestsTab.setAttribute("aria-selected", String(activeRequestTab === "sent"));
 
+  if(activeRequestTab === "received" && incoming.length === 0 && outgoing.length > 0){
+    activeRequestTab = "sent";
+  }else if(activeRequestTab === "sent" && outgoing.length === 0 && incoming.length > 0){
+    activeRequestTab = "received";
+  }
+  receivedRequestsTab.classList.toggle("active", activeRequestTab === "received");
+  receivedRequestsTab.setAttribute("aria-selected", String(activeRequestTab === "received"));
+  sentRequestsTab.classList.toggle("active", activeRequestTab === "sent");
+  sentRequestsTab.setAttribute("aria-selected", String(activeRequestTab === "sent"));
+
   const list = activeRequestTab === "received" ? incoming : outgoing;
   if(!list.length){
     requestListEl.innerHTML = `<div class="request-empty">${activeRequestTab === "received" ? "No tenés solicitudes pendientes." : "Todavía no enviaste solicitudes."}</div>`;
@@ -1271,12 +1281,12 @@ async function buildConversations(){
 
       const dateA =
         new Date(
-          a.lastMessage.created_at
+          a.lastMessage?.created_at || a.request?.responded_at || a.match?.created_at || 0
         ).getTime();
 
       const dateB =
         new Date(
-          b.lastMessage.created_at
+          b.lastMessage?.created_at || b.request?.responded_at || b.match?.created_at || 0
         ).getTime();
 
       return dateB - dateA;
