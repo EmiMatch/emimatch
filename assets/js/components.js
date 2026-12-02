@@ -3,10 +3,12 @@
 
   const currentPage =
     window.location.pathname.split("/").pop() || "index.html";
+  const componentScriptUrl = document.currentScript ? document.currentScript.src : "";
 
   const isAuthenticatedPage =
     currentPage !== "index.html" &&
-    currentPage !== "restablecer.html";
+    currentPage !== "restablecer.html" &&
+    currentPage !== "conversacion.html";
 
   function getNavHTML() {
     return `
@@ -88,7 +90,30 @@
   }
 
 
+  function refreshResponsiveStylesheet() {
+    if (!componentScriptUrl || !document.head) return;
+
+    const stylesheetUrl = new URL(
+      "../css/app.css?v=responsive20261201",
+      componentScriptUrl
+    ).href;
+
+    let stylesheet =
+      document.querySelector('link[data-em-responsive-css]') ||
+      document.querySelector('link[rel="stylesheet"][href*="assets/css/app.css"]');
+
+    if (!stylesheet) {
+      stylesheet = document.createElement("link");
+      stylesheet.rel = "stylesheet";
+      document.head.appendChild(stylesheet);
+    }
+
+    stylesheet.href = stylesheetUrl;
+    stylesheet.setAttribute("data-em-responsive-css", "true");
+  }
+
   function injectNavigation() {
+    refreshResponsiveStylesheet();
 
     if (!isAuthenticatedPage) {
       return;
