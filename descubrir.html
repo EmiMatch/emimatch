@@ -211,66 +211,112 @@ body{
 #genderPreferenceStatus{margin:10px 0 0}
 @media(max-width:600px){.gender-preferences .gender-options{grid-template-columns:1fr}}
 </style>
+<style id="emimatch-discover-signature-design">
+:root{--discover-violet:#8b3dff;--discover-lavender:#c9a5ff;--discover-gold:#f5c451}
+body{background:radial-gradient(ellipse at 50% -10%,rgba(139,61,255,.24),transparent 42%),#08070d!important;color:#f8f5ff!important}
+.discover-page{width:min(100%,760px)!important;max-width:760px!important;padding:calc(84px + env(safe-area-inset-top)) 14px calc(112px + env(safe-area-inset-bottom))!important}
+.discover-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 20px}
+.discover-heading{min-width:0}
+.discover-kicker{display:block;margin-bottom:8px;color:var(--discover-lavender);font-size:10px;font-weight:800;letter-spacing:2.2px}
+.discover-page .discover-heading h1{margin:0!important;text-align:left!important;font:700 clamp(24px,5.8vw,34px)/1.13 Arial,sans-serif!important;letter-spacing:-.7px;color:#fff!important}
+.discover-heading p{margin:8px 0 0;color:#aaa1bd;font-size:13px}
+.discover-filter-toggle{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:11px 13px;border:1px solid rgba(177,124,255,.45);border-radius:16px;background:rgba(34,20,52,.92);color:#e8d8ff;font-weight:700;font-size:12px;box-shadow:0 5px 22px rgba(117,46,255,.12)}
+.discover-filter-toggle>span:first-child{font-size:18px;color:var(--discover-lavender)}
+.filter-chevron{transition:transform .2s}.discover-filter-toggle.is-open .filter-chevron{transform:rotate(180deg)}
+#likeQuota.status{margin:0 0 16px;padding:11px 14px;border:1px solid rgba(151,91,255,.22);border-radius:14px;background:rgba(23,15,36,.85);color:#cdb7f4;font-size:12px;line-height:1.45}
+.discover-filters-panel[hidden]{display:none!important}
+.discover-filters-panel{margin-bottom:16px;padding:12px;border:1px solid rgba(151,91,255,.28);border-radius:22px;background:linear-gradient(145deg,#191126,#0e0b15);box-shadow:0 16px 38px rgba(0,0,0,.28)}
+.gender-preferences{margin:0 0 12px!important;padding:14px!important;border:1px solid rgba(151,91,255,.22)!important;border-radius:17px!important;background:rgba(9,7,14,.45)!important;box-shadow:none!important}
+.gender-preferences h2{font-size:17px!important;color:#d7baff!important}
+.gender-preferences p{color:#aaa0bd!important}
+.gender-preferences .gender-label{color:#e6dcf5!important}
+.gender-preferences select,.filters input{background:#0c0913!important;color:#f8f5ff!important;border:1px solid rgba(166,119,255,.28)!important;border-radius:12px!important;min-height:44px}
+.gender-preferences .gender-options label{background:#15101f!important;border-color:rgba(166,119,255,.2)!important;color:#eee5ff!important}
+.gender-preferences input{accent-color:var(--discover-violet)}
+.gender-preferences button,.filters button{background:linear-gradient(135deg,#7127d8,#a85cff)!important;color:#fff!important;border:1px solid rgba(214,180,255,.45)!important;border-radius:13px!important;box-shadow:0 5px 18px rgba(119,49,226,.18)}
+.filters{margin:0!important;padding:12px!important;gap:9px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.filters input{width:100%;min-width:0;padding:12px!important}
+.filters button{grid-column:1/-1;padding:13px!important}
+#status.status{padding:11px 13px;margin:0 0 12px;border:1px solid rgba(151,91,255,.16);border-radius:13px;background:rgba(16,11,24,.75);color:#aaa0bd;font-size:12px}
+.discover-profile-card{overflow:hidden;margin:0 0 18px;border:1px solid rgba(173,112,255,.42);border-radius:27px;background:linear-gradient(160deg,#1a1127,#0c0912 62%);box-shadow:0 20px 55px rgba(0,0,0,.46),0 0 30px rgba(126,48,255,.09)}
+.profile-photo-wrap{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:4/4.6;min-height:300px;max-height:590px;background:#191222}
+.discover-profile-photo{display:block;width:100%!important;height:100%!important;position:absolute;inset:0;object-fit:cover!important;object-position:center 35%;border:0!important;border-radius:0!important}
+.photo-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,4,12,.12) 0%,transparent 38%,rgba(7,4,12,.15) 55%,rgba(7,4,12,.92) 100%);pointer-events:none}
+.profile-photo-count{position:absolute;top:14px;right:14px;padding:7px 11px;border:1px solid rgba(225,199,255,.3);border-radius:20px;background:rgba(18,11,28,.66);color:#e7d6ff;font-size:11px;font-weight:700;backdrop-filter:blur(10px)}
+.profile-identity{position:absolute;left:20px;right:18px;bottom:18px;color:#fff}
+.profile-identity h2{margin:0 0 6px;font-size:clamp(27px,6vw,38px);font-weight:800;letter-spacing:-.8px;text-align:left}
+.profile-location{margin:0;color:#e1d5ee;font-size:14px}
+.profile-location span{color:var(--discover-lavender);font-size:20px;vertical-align:-2px;margin-right:3px}
+.discover-profile-details{padding:18px 19px 6px}
+.profile-about h3,.profile-interests h3{margin:0 0 9px;color:#e7d6ff;font-size:16px}
+.profile-about h3 span,.profile-interests h3 span{color:var(--discover-lavender);margin-right:7px}
+.profile-about .bio{margin:0;color:#ded5e9;font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+.profile-interests{margin-top:16px}
+.interest-list{display:flex;flex-wrap:wrap;gap:7px}
+.interest-chip{padding:7px 11px;border:1px solid rgba(155,91,255,.28);border-radius:20px;background:rgba(94,39,159,.28);color:#e5d2ff;font-size:12px}
+.interest-empty{color:#9f93b1;font-size:12px}
+.discover-actions{display:flex;align-items:center;justify-content:center;gap:clamp(14px,5vw,28px);padding:14px 12px 20px}
+.discover-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:66px;height:66px;border-radius:50%!important;border:1px solid rgba(180,126,255,.62)!important;background:radial-gradient(circle at 30% 20%,#211331,#0b0811 72%)!important;color:#c9a5ff!important;box-shadow:0 0 17px rgba(133,61,255,.15);padding:0!important}
+.discover-action>span{font-size:31px;line-height:1;font-weight:500}
+.discover-action small{font-size:9px;color:#cdb9e8}
+.discover-action.discover-like{width:78px;height:78px;border:2px solid #d7a9ff!important;background:radial-gradient(circle at 35% 20%,#8d37e8,#32105b 70%)!important;color:#fff!important;box-shadow:0 0 22px rgba(166,77,255,.42),0 0 0 4px rgba(151,79,255,.08)}
+.discover-action.discover-like>span{font-size:36px;text-shadow:0 2px 10px rgba(255,255,255,.24)}
+.discover-action.discover-like small{color:#fff}
+.discover-action.discover-block{width:54px;height:54px;border-color:rgba(255,255,255,.17)!important;color:#a89ab7!important}
+.discover-action.discover-block>span{font-size:23px}
+.discover-action:active{transform:scale(.96)}
+.empty{padding:28px 20px;text-align:center;border:1px solid rgba(151,91,255,.28)!important;background:#130d1e!important;color:#ddd0f1!important}
+@media(max-width:420px){.discover-page{padding-left:10px!important;padding-right:10px!important}.discover-hero{align-items:flex-start}.discover-filter-toggle{padding:10px;font-size:11px}.discover-heading p{font-size:12px}.profile-photo-wrap{min-height:280px}.discover-profile-details{padding:15px 14px 5px}.discover-actions{gap:14px}.discover-action{width:59px;height:59px}.discover-action.discover-like{width:72px;height:72px}}
+@media(prefers-reduced-motion:reduce){.discover-action,.filter-chevron{transition:none!important}}
+</style>
+
 </head>
 
 <body>
 
 <main class="discover-page">
 
-  <h1>💕 Descubrir</h1>
-
   <div id="likeQuota" class="status" aria-live="polite">
     Comprobando tus Me gusta...
   </div>
 
-  <section id="genderPreferences" class="gender-preferences" aria-labelledby="genderPreferencesTitle">
-    <h2 id="genderPreferencesTitle">💫 A quién querés conocer</h2>
-    <p>Personalizá tus conexiones. Podés cambiar estas opciones cuando quieras.</p>
-    <label class="gender-label" for="genderIdentity">Cómo te identificás</label>
-    <select id="genderIdentity">
-      <option value="">Elegí una opción</option><option value="woman">Mujer</option><option value="man">Hombre</option>
-      <option value="nonbinary">Persona no binaria</option><option value="another">Otra identidad</option><option value="prefer_not_to_say">Prefiero no decirlo</option>
-    </select>
-    <div class="gender-options">
-      <label><input type="checkbox" name="discoverPreferredGenders" value="women"> Mujeres</label>
-      <label><input type="checkbox" name="discoverPreferredGenders" value="men"> Hombres</label>
-      <label><input type="checkbox" name="discoverPreferredGenders" value="nonbinary"> Personas no binarias</label>
-      <label><input type="checkbox" name="discoverPreferredGenders" value="other"> Otras identidades</label>
+  <header class="discover-hero">
+    <div class="discover-heading">
+      <span class="discover-kicker">EMIMATCH · DESCUBRIR</span>
+      <h1>Conectá con alguien especial</h1>
+      <p>Personas nuevas, conexiones reales.</p>
     </div>
-    <button id="saveGenderPreferences" type="button">Guardar preferencias</button>
-    <p id="genderPreferenceStatus" aria-live="polite"></p>
-  </section>
-
-
-  <section class="filters">
-
-    <input
-      id="minAge"
-      type="number"
-      min="18"
-      max="100"
-      placeholder="Edad mínima"
-    >
-
-    <input
-      id="maxAge"
-      type="number"
-      min="18"
-      max="100"
-      placeholder="Edad máxima"
-    >
-
-    <input
-      id="cityFilter"
-      type="text"
-      placeholder="Ciudad"
-    >
-
-    <button id="filterBtn" type="button">
-      Aplicar filtros
+    <button id="toggleFilters" class="discover-filter-toggle" type="button" aria-expanded="false" aria-controls="discoverFiltersPanel">
+      <span aria-hidden="true">☷</span><span>Preferencias</span><span class="filter-chevron" aria-hidden="true">⌄</span>
     </button>
+  </header>
 
-  </section>
+  <div id="discoverFiltersPanel" class="discover-filters-panel" hidden>
+    <section id="genderPreferences" class="gender-preferences" aria-labelledby="genderPreferencesTitle">
+      <h2 id="genderPreferencesTitle">Preferencias de conexión</h2>
+      <p>Elegí cómo te identificás y qué personas querés encontrar. Podés cambiarlo cuando quieras.</p>
+      <label class="gender-label" for="genderIdentity">Cómo te identificás</label>
+      <select id="genderIdentity">
+        <option value="">Elegí una opción</option><option value="woman">Mujer</option><option value="man">Hombre</option>
+        <option value="nonbinary">Persona no binaria</option><option value="another">Otra identidad</option><option value="prefer_not_to_say">Prefiero no decirlo</option>
+      </select>
+      <div class="gender-options">
+        <label><input type="checkbox" name="discoverPreferredGenders" value="women"> Mujeres</label>
+        <label><input type="checkbox" name="discoverPreferredGenders" value="men"> Hombres</label>
+        <label><input type="checkbox" name="discoverPreferredGenders" value="nonbinary"> Personas no binarias</label>
+        <label><input type="checkbox" name="discoverPreferredGenders" value="other"> Otras identidades</label>
+      </div>
+      <button id="saveGenderPreferences" type="button">Guardar preferencias</button>
+      <p id="genderPreferenceStatus" aria-live="polite"></p>
+    </section>
+
+    <section class="filters" aria-label="Filtros de búsqueda">
+      <input id="minAge" type="number" min="18" max="100" placeholder="Edad mínima" aria-label="Edad mínima">
+      <input id="maxAge" type="number" min="18" max="100" placeholder="Edad máxima" aria-label="Edad máxima">
+      <input id="cityFilter" type="text" placeholder="Ciudad" aria-label="Filtrar por ciudad">
+      <button id="filterBtn" type="button">Aplicar filtros</button>
+    </section>
+  </div>
 
   <div id="status" class="status">
     Cargando perfiles...
@@ -690,62 +736,41 @@ profile.foto_url ||
 "https://placehold.co/400x400?text=EmiMatch";
 
 
+  const interestItems = String(profile.intereses || "")
+    .split(/[,|]/)
+    .map(item => item.trim())
+    .filter(Boolean)
+    .slice(0, 6);
+  const interestMarkup = interestItems.length
+    ? interestItems.map(item => `<span class="interest-chip">${esc(item)}</span>`).join("")
+    : '<span class="interest-empty">Todavía no agregó intereses</span>';
+
   container.innerHTML = `
-    <article class="card">
-
-      <img
-        src="${esc(photo)}"
-        alt="Foto de ${esc(profile.nombre)}"
-      >
-
-      <h2>
-        ${esc(profile.nombre)},
-        ${esc(profile.edad)}
-      </h2>
-
-      <div class="muted">
-        📍 ${esc(profile.ciudad || "Sin ciudad")}
+    <article class="discover-profile-card">
+      <div class="profile-photo-wrap">
+        <img class="discover-profile-photo" src="${esc(photo)}" alt="Foto de ${esc(profile.nombre)}" loading="eager">
+        <div class="photo-overlay"></div>
+        <div class="profile-photo-count" aria-label="Foto de perfil">♡ EmiMatch</div>
+        <div class="profile-identity">
+          <h2>${esc(profile.nombre)}, ${esc(profile.edad)}</h2>
+          <p class="profile-location"><span aria-hidden="true">⌖</span> ${esc(profile.ciudad || "Ubicación no indicada")}</p>
+        </div>
       </div>
-
-      <p class="bio">
-        ${esc(
-          profile.descripcion ||
-          "Sin descripción"
-        )}
-      </p>
-
-      <p class="muted">
-        ${esc(profile.intereses || "")}
-      </p>
-
-      <div class="actions">
-
-        <button
-          class="pass"
-          type="button"
-          onclick="swipe('dislike')"
-        >
-          ✕ Pasar
-        </button>
-
-        <button
-          class="like"
-          type="button"
-          onclick="swipe('like')"
-        >
-          ♥ Me gusta
-        </button>
-
-        <button
-          class="block"
-          type="button"
-          onclick="blockUser()"
-        >
-          🚫 Bloquear
-        </button>
-
+      <div class="discover-profile-details">
+        <section class="profile-about">
+          <h3><span aria-hidden="true">✦</span> Sobre mí</h3>
+          <p class="bio">${esc(profile.descripcion || "Esta persona todavía no agregó una descripción.")}</p>
+        </section>
+        <section class="profile-interests">
+          <h3><span aria-hidden="true">✧</span> Intereses</h3>
+          <div class="interest-list">${interestMarkup}</div>
+        </section>
       </div>
-
+      <div class="discover-actions" aria-label="Acciones del perfil">
+        <button class="discover-action discover-pass" type="button" onclick="swipe('dislike')" aria-label="Pasar" title="Pasar"><span aria-hidden="true">×</span><small>Pasar</small></button>
+        <button class="discover-action discover-like" type="button" onclick="swipe('like')" aria-label="Me gusta" title="Me gusta"><span aria-hidden="true">♥</span><small>Me gusta</small></button>
+        <button class="discover-action discover-block" type="button" onclick="blockUser()" aria-label="Bloquear perfil" title="Bloquear perfil"><span aria-hidden="true">⊘</span><small>Bloquear</small></button>
+      </div>
     </article>
   `;
 
@@ -1106,6 +1131,17 @@ $("continueBtn").onclick =
       .remove("show");
   };
 
+
+
+// Abrir/cerrar las preferencias sin ocupar espacio en la pantalla principal.
+const filterToggle = $("toggleFilters");
+const filterPanel = $("discoverFiltersPanel");
+filterToggle?.addEventListener("click", () => {
+  const isOpen = filterToggle.getAttribute("aria-expanded") === "true";
+  filterToggle.setAttribute("aria-expanded", String(!isOpen));
+  filterPanel.hidden = isOpen;
+  filterToggle.classList.toggle("is-open", !isOpen);
+});
 
 /* =========================
    FILTROS
