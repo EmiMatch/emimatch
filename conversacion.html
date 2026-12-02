@@ -2701,6 +2701,7 @@ function abrirFotoAmpliada(url) {
 
 function actualizarEstadoEscritura() {
   const escribir = Boolean(inputMensaje.value.trim()) && !bloqueado;
+  const cambioEstado = escribir !== miEscribiendo;
   miEscribiendo = escribir;
 
   if (typingTimer) {
@@ -2710,15 +2711,19 @@ function actualizarEstadoEscritura() {
 
   if (escribir) {
     typingTimer = setTimeout(() => {
+      const estabaEscribiendo = miEscribiendo;
       miEscribiendo = false;
       typingTimer = null;
-      if (canalActividad) {
+      if (estabaEscribiendo && canalActividad) {
         actualizarMiPresencia().catch(error => console.warn("No se pudo apagar el indicador de escritura:", error));
       }
-    }, 1800);
+    }, 2500);
   }
 
-  if (canalActividad) {
+  // Publicar solo cuando cambia el estado evita enviar muchas actualizaciones
+  // simultáneas de Presence mientras se escribe y que una respuesta atrasada
+  // deje el indicador en un estado incorrecto.
+  if (cambioEstado && canalActividad) {
     actualizarMiPresencia().catch(error => console.warn("No se pudo actualizar el indicador de escritura:", error));
   }
 }
