@@ -484,6 +484,28 @@ body{background:radial-gradient(ellipse at 50% -8%,rgba(156,77,255,.28),transpar
 .discover-btn{background:linear-gradient(120deg,#7540ad,#a968e8 62%,#d0a7ff)!important;color:#fff!important}
 @media(max-width:420px){.messages-page{padding-left:10px!important;padding-right:10px!important}.conversation{padding:12px!important}.avatar{width:56px!important;height:56px!important}}
 </style>
+<style id="emimatch-match-requests">
+.requests-panel{margin:0 0 16px;padding:15px;border:1px solid rgba(190,132,255,.25);border-radius:22px;background:linear-gradient(145deg,rgba(40,25,57,.97),rgba(27,17,41,.97));box-shadow:0 8px 22px rgba(0,0,0,.16)}
+.requests-heading{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.requests-heading h2{margin:0;color:#fffaff;font-size:17px;font-weight:800}
+.requests-heading p{margin:4px 0 0;color:#cbb8df;font-size:12px}
+.request-count{flex:none;padding:6px 10px;border-radius:999px;background:rgba(174,98,242,.18);color:#e8d5ff;font-size:12px;font-weight:800}
+.request-tabs{display:flex;gap:8px;margin-bottom:11px}
+.request-tab{flex:1;min-height:40px;border:1px solid rgba(190,132,255,.25);border-radius:13px;background:rgba(255,255,255,.04);color:#d9c7eb;font-weight:700}
+.request-tab.active{background:linear-gradient(120deg,#7540ad,#a968e8 62%,#d0a7ff);color:#fff;border-color:rgba(231,207,255,.4)}
+.request-card{display:flex;align-items:center;gap:11px;padding:12px;margin-top:9px;border:1px solid rgba(181,125,239,.22);border-radius:17px;background:rgba(15,9,24,.45)}
+.request-card .avatar{width:48px!important;height:48px!important;flex:none}
+.request-card-info{flex:1;min-width:0}
+.request-card-name{display:block;color:#fffaff;font-size:14px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.request-card-note{display:block;margin-top:4px;color:#cbb8df;font-size:12px;line-height:1.35}
+.request-card-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.request-action{min-height:34px;padding:0 11px;border:1px solid rgba(190,132,255,.3);border-radius:11px;background:rgba(255,255,255,.06);color:#eadcff;font-size:12px;font-weight:800}
+.request-action.accept{background:linear-gradient(120deg,#7540ad,#a968e8 62%,#d0a7ff);color:#fff;border:0}
+.request-action.reject{color:#f4c2d0}
+.request-empty{padding:14px 8px;text-align:center;color:#cbb8df;font-size:13px}
+.request-status{display:inline-block;margin-top:8px;color:#cbb8df;font-size:12px;font-weight:700}
+@media(max-width:420px){.requests-panel{padding:12px}.request-card{align-items:flex-start}.request-card-actions{gap:5px}.request-action{padding:0 9px}}
+</style>
 </head>
 
 <body>
@@ -537,6 +559,21 @@ body{background:radial-gradient(ellipse at 50% -8%,rgba(156,77,255,.28),transpar
 
   </section>
 
+
+  <section id="requestsPanel" class="requests-panel" hidden>
+    <header class="requests-heading">
+      <div>
+        <h2>Solicitudes de Match</h2>
+        <p>Elegí con quién empezar una conversación</p>
+      </div>
+      <span id="requestCount" class="request-count">0</span>
+    </header>
+    <div class="request-tabs" role="tablist" aria-label="Solicitudes">
+      <button id="receivedRequestsTab" class="request-tab active" type="button" role="tab" aria-selected="true">Recibidas</button>
+      <button id="sentRequestsTab" class="request-tab" type="button" role="tab" aria-selected="false">Enviadas</button>
+    </div>
+    <section id="requestList" aria-live="polite"></section>
+  </section>
 
   <section id="status" class="status">
 
@@ -610,6 +647,9 @@ let client = null;
 let currentUser = null;
 let realtimeChannel = null;
 let inboxPresenceChannels = [];
+let matchRequests = [];
+let requestProfiles = {};
+let activeRequestTab = "received";
 
 const statusEl =
   document.getElementById("status");
@@ -625,6 +665,12 @@ const refreshButton =
 
 const readAllButton =
   document.getElementById("readAllButton");
+
+const requestsPanelEl = document.getElementById("requestsPanel");
+const requestListEl = document.getElementById("requestList");
+const requestCountEl = document.getElementById("requestCount");
+const receivedRequestsTab = document.getElementById("receivedRequestsTab");
+const sentRequestsTab = document.getElementById("sentRequestsTab");
 
 
 /* =========================================================
@@ -1026,6 +1072,146 @@ async function getProfile(userId){
 
 
 /* =========================================================
+   SOLICITUDES DE MATCH
+   ========================================================= */
+
+async function loadMatchRequests(){
+  const { data, error } = await client
+    .from("match_message_requests")
+    .select("id,match_id,requester_id,recipient_id,status,created_at,responded_at")
+    .or(`requester_id.eq.${currentUser.id},recipient_id.eq.${currentUser.id}`)
+    .order("created_at", { ascending:false });
+
+  if(error) throw error;
+  matchRequests = data || [];
+
+  const otherIds = [...new Set(matchRequests.map(request =>
+    request.requester_id === currentUser.id
+      ? request.recipient_id
+      : request.requester_id
+  ))];
+
+  requestProfiles = {};
+  if(otherIds.length){
+    const { data: profiles, error: profileError } = await client
+      .from("profiles")
+      .select("id,nombre,foto_url")
+      .in("id", otherIds);
+    if(profileError){
+      console.warn("No se pudieron cargar algunos perfiles de solicitudes:", profileError);
+    }else{
+      requestProfiles = Object.fromEntries((profiles || []).map(profile => [profile.id, profile]));
+    }
+  }
+
+  renderMatchRequests();
+}
+
+function renderMatchRequests(){
+  const incoming = matchRequests.filter(request =>
+    request.recipient_id === currentUser.id && request.status === "pending"
+  );
+  const outgoing = matchRequests.filter(request =>
+    request.requester_id === currentUser.id &&
+    (request.status === "pending" || request.status === "rejected")
+  );
+
+  requestsPanelEl.hidden = incoming.length === 0 && outgoing.length === 0;
+  requestCountEl.textContent = String(incoming.length);
+
+  receivedRequestsTab.classList.toggle("active", activeRequestTab === "received");
+  receivedRequestsTab.setAttribute("aria-selected", String(activeRequestTab === "received"));
+  sentRequestsTab.classList.toggle("active", activeRequestTab === "sent");
+  sentRequestsTab.setAttribute("aria-selected", String(activeRequestTab === "sent"));
+
+  if(activeRequestTab === "received" && incoming.length === 0 && outgoing.length > 0){
+    activeRequestTab = "sent";
+  }else if(activeRequestTab === "sent" && outgoing.length === 0 && incoming.length > 0){
+    activeRequestTab = "received";
+  }
+  receivedRequestsTab.classList.toggle("active", activeRequestTab === "received");
+  receivedRequestsTab.setAttribute("aria-selected", String(activeRequestTab === "received"));
+  sentRequestsTab.classList.toggle("active", activeRequestTab === "sent");
+  sentRequestsTab.setAttribute("aria-selected", String(activeRequestTab === "sent"));
+
+  const list = activeRequestTab === "received" ? incoming : outgoing;
+  if(!list.length){
+    requestListEl.innerHTML = `<div class="request-empty">${activeRequestTab === "received" ? "No tenés solicitudes pendientes." : "Todavía no enviaste solicitudes."}</div>`;
+    return;
+  }
+
+  requestListEl.innerHTML = list.map(request => {
+    const otherId = request.requester_id === currentUser.id
+      ? request.recipient_id
+      : request.requester_id;
+    const profile = requestProfiles[otherId] || {};
+    const name = profile.nombre || "Usuario de EmiMatch";
+    const incomingRequest = request.recipient_id === currentUser.id;
+    const note = incomingRequest
+      ? "Te envió una solicitud para conversar"
+      : request.status === "rejected"
+        ? "La solicitud no fue aceptada"
+        : "Solicitud enviada · esperando respuesta";
+    const actions = incomingRequest
+      ? `<div class="request-card-actions">
+          <button class="request-action accept" type="button" data-request-action="accept" data-request-id="${escapeHtml(request.id)}">Aceptar</button>
+          <button class="request-action reject" type="button" data-request-action="reject" data-request-id="${escapeHtml(request.id)}">Rechazar</button>
+          <a class="request-action" href="perfil-usuario.html?user=${encodeURIComponent(otherId)}">Ver perfil</a>
+        </div>`
+      : `<span class="request-status">${request.status === "rejected" ? "No aceptada" : "Pendiente"}</span>`;
+    return `<article class="request-card">
+      ${renderAvatar(profile)}
+      <div class="request-card-info">
+        <span class="request-card-name">${escapeHtml(name)}</span>
+        <span class="request-card-note">${escapeHtml(note)}</span>
+        ${actions}
+      </div>
+    </article>`;
+  }).join("");
+}
+
+async function respondToMatchRequest(requestId, decision){
+  const request = matchRequests.find(item => item.id === requestId);
+  if(!request || request.recipient_id !== currentUser.id || request.status !== "pending") return;
+
+  const button = Array.from(requestListEl.querySelectorAll("[data-request-action]")).find(item => item.dataset.requestId === requestId && item.dataset.requestAction === decision);
+  if(button) button.disabled = true;
+
+  const status = decision === "accept" ? "accepted" : "rejected";
+  const { data, error } = await client
+    .from("match_message_requests")
+    .update({ status, responded_at:new Date().toISOString() })
+    .eq("id", requestId)
+    .eq("status", "pending")
+    .select("id")
+    .maybeSingle();
+
+  if(error || !data){
+    console.error("No se pudo responder la solicitud:", error);
+    window.alert("No se pudo guardar la respuesta. Actualizá la bandeja e intentá nuevamente.");
+    if(button) button.disabled = false;
+    return;
+  }
+
+  await loadConversations();
+}
+
+receivedRequestsTab.addEventListener("click", () => {
+  activeRequestTab = "received";
+  renderMatchRequests();
+});
+sentRequestsTab.addEventListener("click", () => {
+  activeRequestTab = "sent";
+  renderMatchRequests();
+});
+requestListEl.addEventListener("click", event => {
+  const button = event.target.closest("[data-request-action]");
+  if(!button) return;
+  event.preventDefault();
+  respondToMatchRequest(button.dataset.requestId, button.dataset.requestAction);
+});
+
+/* =========================================================
    CREAR DATOS DE CONVERSACIONES
    ========================================================= */
 
@@ -1035,6 +1221,7 @@ async function buildConversations(){
     await loadMatches();
 
   const conversations = [];
+  const requestByMatch = Object.fromEntries(matchRequests.map(request => [request.match_id, request]));
 
   for(
     const match of matches
@@ -1044,6 +1231,11 @@ async function buildConversations(){
       getOtherUser(match);
 
     if(!otherUserId){
+      continue;
+    }
+
+    const request = requestByMatch[match.id] || null;
+    if(request && request.status !== "accepted"){
       continue;
     }
 
@@ -1063,7 +1255,7 @@ async function buildConversations(){
      * ni matches huérfanos de cuentas eliminadas/sin perfil.
      * Los mensajes se conservan en la base de datos.
      */
-    if(!lastMessage || !profile || !profile.id){
+    if((!lastMessage && request?.status !== "accepted") || !profile || !profile.id){
       continue;
     }
 
@@ -1077,6 +1269,8 @@ async function buildConversations(){
 
       lastMessage,
 
+      request,
+
       unreadCount
 
     });
@@ -1087,12 +1281,12 @@ async function buildConversations(){
 
       const dateA =
         new Date(
-          a.lastMessage.created_at
+          a.lastMessage?.created_at || a.request?.responded_at || a.match?.created_at || 0
         ).getTime();
 
       const dateB =
         new Date(
-          b.lastMessage.created_at
+          b.lastMessage?.created_at || b.request?.responded_at || b.match?.created_at || 0
         ).getTime();
 
       return dateB - dateA;
@@ -1281,16 +1475,20 @@ function filterHiddenConversations(conversations) {
         item.profile || {};
 
       const message =
-        item.lastMessage || {};
+        item.lastMessage || {
+          sender_id:null,
+          content:"",
+          created_at:item.match?.created_at
+        };
 
       const name =
         profile.nombre ||
         "Usuario";
 
       const preview =
-        getMessagePreview(
-          message
-        );
+        item.lastMessage
+          ? getMessagePreview(message)
+          : "💕 Match aceptado · empezá a conversar";
 
       const unread =
         Number(
@@ -1298,8 +1496,8 @@ function filterHiddenConversations(conversations) {
         );
 
       const isMine =
-        message.sender_id ===
-        currentUser.id;
+        Boolean(item.lastMessage) &&
+        message.sender_id === currentUser.id;
 
       const conversation =
         document.createElement("article");
@@ -1603,6 +1801,8 @@ async function loadConversations(){
 
   try{
 
+    await loadMatchRequests();
+
     const conversations =
       await buildConversations();
 
@@ -1810,6 +2010,18 @@ function subscribeToMessages(){
 
           await loadConversations();
 
+        }
+      )
+
+      .on(
+        "postgres_changes",
+        {
+          event:"*",
+          schema:"public",
+          table:"match_message_requests"
+        },
+        async () => {
+          await loadConversations();
         }
       )
 

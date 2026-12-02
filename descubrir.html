@@ -291,7 +291,7 @@ body{
     </p>
 
     <button id="messageBtn" class="msg" type="button">
-      💬 Enviar mensaje
+      💌 Ver solicitudes
     </button>
 
     <button id="continueBtn" class="close" type="button">
@@ -920,6 +920,8 @@ async function swipe(action) {
 
       /* Crear Match si todavía no existe */
 
+      let createdNewMatch = false;
+
       if (!match) {
 
         const result =
@@ -939,19 +941,51 @@ async function swipe(action) {
           result.error;
 
 
-        if (matchError) {
+        if (matchError?.code === "23505") {
+          const { data: racedMatch, error: raceError } = await client
+            .from("matches")
+            .select("id")
+            .eq("user1_id", ids[0])
+            .eq("user2_id", ids[1])
+            .maybeSingle();
+
+          if (raceError || !racedMatch) {
+            console.error("No se pudo recuperar el Match creado en paralelo:", raceError);
+            alert("No se pudo completar el Match. Actualizá e intentá nuevamente.");
+            return;
+          }
+
+          match = racedMatch;
+        } else if (matchError || !match) {
 
           console.error(matchError);
 
           alert(
             "Like guardado, pero no se pudo crear el Match: " +
-            matchError.message
+            (matchError?.message || "Error desconocido")
           );
 
           return;
         }
+
+        createdNewMatch = true;
       }
 
+      if (createdNewMatch) {
+        const { error: requestError } = await client
+          .from("match_message_requests")
+          .insert({
+            match_id: match.id,
+            requester_id: user.id,
+            recipient_id: profile.id
+          });
+
+        if (requestError && requestError.code !== "23505") {
+          console.error("Match creado, pero falló la solicitud:", requestError);
+          alert("Se creó el Match, pero no se pudo enviar la solicitud. Podés volver a intentarlo desde Mis mensajes.");
+          return;
+        }
+      }
 
       /* Mostrar Match */
 
@@ -1056,11 +1090,7 @@ $("messageBtn").onclick =
       return;
     }
 
-    window.location.href =
-      "conversacion.html?user=" +
-      encodeURIComponent(
-        selected.id
-      );
+    window.location.href = "chat.html";
   };
 
 

@@ -57,7 +57,7 @@ async function loadMatches(){
  $("list").innerHTML=rows.map(m=>{
   const id=m.user1_id===user.id?m.user2_id:m.user1_id,x=byId[id];if(!x)return "";
   const photo=x.foto_url||"https://placehold.co/200x200?text=EmiMatch";
-  return `<article class="match"><img src="${esc(photo)}" alt="Foto de ${esc(x.nombre)}"><div class="info"><h2>${esc(x.nombre)}, ${esc(x.edad)}</h2><div class="muted">📍 ${esc(x.ciudad||"Sin ciudad")}</div><div class="actions"><a class="chat" href="conversacion.html?user=${encodeURIComponent(x.id)}">💬 Enviar mensaje</a><a class="profile" href="perfil-usuario.html?id=${encodeURIComponent(x.id)}">👤 Ver perfil</a></div></div></article>`;
+  return `<article class="match"><img src="${esc(photo)}" alt="Foto de ${esc(x.nombre)}"><div class="info"><h2>${esc(x.nombre)}, ${esc(x.edad)}</h2><div class="muted">📍 ${esc(x.ciudad||"Sin ciudad")}</div><div class="actions"><a class="chat" href="chat.html">💬 Enviar mensaje</a><a class="profile" href="perfil-usuario.html?id=${encodeURIComponent(x.id)}">👤 Ver perfil</a></div></div></article>`;
  }).join("");
 }
 start();

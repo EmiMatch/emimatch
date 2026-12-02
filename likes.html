@@ -1001,43 +1001,59 @@
             }
 
             if (!existingMatch) {
-              const {
-                error: matchError
-              } = await db
+              let createdMatch = null;
+              const result = await db
                 .from("matches")
                 .insert({
                   user1_id: a,
                   user2_id: b
+                })
+                .select("id")
+                .single();
+
+              if (result.error?.code === "23505") {
+                const { data: racedMatch, error: raceError } = await db
+                  .from("matches")
+                  .select("id")
+                  .eq("user1_id", a)
+                  .eq("user2_id", b)
+                  .maybeSingle();
+                if (raceError || !racedMatch) {
+                  console.error("No se pudo recuperar el Match creado en paralelo:", raceError);
+                  buttons.forEach(button => { button.disabled = false; });
+                  notice("No se pudo completar el Match. Actualizá e intentá nuevamente.", true);
+                  return;
+                }
+                createdMatch = racedMatch;
+              } else if (result.error || !result.data) {
+                console.error("Error creando Match:", result.error);
+                buttons.forEach(button => { button.disabled = false; });
+                notice("No se pudo crear el Match.", true);
+                return;
+              } else {
+                createdMatch = result.data;
+              }
+
+              const { error: requestError } = await db
+                .from("match_message_requests")
+                .insert({
+                  match_id: createdMatch.id,
+                  requester_id: me.id,
+                  recipient_id: id
                 });
 
-              if (
-                matchError &&
-                matchError.code !== "23505"
-              ) {
-                console.error(
-                  "Error creando Match:",
-                  matchError
-                );
-
-                buttons.forEach(button => {
-                  button.disabled = false;
-                });
-
-                notice(
-                  "No se pudo crear el Match.",
-                  true
-                );
-
+              if (requestError && requestError.code !== "23505") {
+                console.error("Match creado, pero falló la solicitud:", requestError);
+                buttons.forEach(button => { button.disabled = false; });
+                notice("Se creó el Match, pero no se pudo enviar la solicitud. Actualizá e intentá nuevamente.", true);
                 return;
               }
             }
 
-            notice("💕 ¡Hicieron Match!");
+            notice("💕 ¡Hicieron Match! Solicitud enviada.");
 
             setTimeout(() => {
-              window.location.href =
-                "conversacion.html?user=" +
-                encodeURIComponent(id);
+              window.location.href = "chat.html";
             }, 700);
 
             return;
