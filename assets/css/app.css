@@ -341,3 +341,165 @@ input, textarea, select {
   color: #f7f3e9;
   accent-color: #d9b45b;
 }
+
+
+/* =========================================================
+   RESPONSIVE LAYOUT POLISH · DICIEMBRE 2026
+   Ajustes visuales globales; no modifica lógica ni datos.
+   ========================================================= */
+:root {
+  --em-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --em-safe-left: env(safe-area-inset-left, 0px);
+  --em-safe-right: env(safe-area-inset-right, 0px);
+}
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+html {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  scroll-padding-top: 84px;
+}
+body {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+  overflow-wrap: anywhere;
+}
+img, video, canvas, svg {
+  max-width: 100%;
+}
+iframe {
+  max-width: 100%;
+}
+main, section, article, form, .card, .panel, .container, .content,
+.page, .page-content, .main-content, .profile-container,
+.settings-container, .messages-page, .conversation-list {
+  min-width: 0;
+}
+input, textarea, select, button {
+  max-width: 100%;
+  font: inherit;
+}
+input, textarea, select {
+  min-width: 0;
+}
+textarea {
+  overflow-wrap: anywhere;
+}
+.em-global-header {
+  padding-left: max(14px, var(--em-safe-left));
+  padding-right: max(14px, var(--em-safe-right));
+}
+.em-global-header .em-brand {
+  min-width: 0;
+  max-width: calc(100% - 58px);
+}
+.em-header-notifications {
+  flex: 0 0 42px;
+}
+.em-header-notifications svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.em-bottom-nav {
+  bottom: max(10px, var(--em-safe-bottom));
+  width: min(
+    calc(100% - 24px - var(--em-safe-left) - var(--em-safe-right)),
+    620px
+  );
+  padding: 7px;
+}
+.em-bottom-nav a {
+  min-height: 48px;
+  min-width: 0;
+  padding: 8px 2px;
+}
+.em-bottom-nav .em-nav-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+.em-bottom-nav .em-nav-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.em-bottom-nav a small {
+  max-width: 100%;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.em-with-navigation {
+  padding-bottom: calc(104px + var(--em-safe-bottom));
+}
+@media (max-width: 600px) {
+  html {
+    scroll-padding-top: 70px;
+  }
+  .em-global-header {
+    padding-top: max(10px, env(safe-area-inset-top, 0px));
+    padding-bottom: 10px;
+  }
+  .em-bottom-nav {
+    border-radius: 20px;
+    gap: 2px;
+  }
+  .em-bottom-nav a {
+    min-height: 46px;
+    gap: 4px;
+  }
+  .em-bottom-nav a small {
+    font-size: clamp(9px, 2.7vw, 11px);
+    letter-spacing: -.1px;
+  }
+  .em-with-navigation {
+    padding-bottom: calc(98px + var(--em-safe-bottom));
+  }
+  .page, .page-content, .main-content, .container {
+    width: 100%;
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .card, .panel, .profile-card, .settings-card, .menu-card,
+  .notification-card, .match-card, .message-card {
+    max-width: 100%;
+  }
+  table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+@media (max-width: 360px) {
+  .em-bottom-nav {
+    padding: 6px 4px;
+  }
+  .em-bottom-nav a {
+    padding-left: 1px;
+    padding-right: 1px;
+  }
+  .em-bottom-nav a small {
+    font-size: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+}
