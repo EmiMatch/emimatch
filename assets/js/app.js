@@ -1,3 +1,4 @@
+/* EmiMatch APK 1.2.4 release build trigger — independent APK distribution. */
 /* =====================================================
    EmiMatch — Núcleo central de aplicación
    v1.2.3
