@@ -39,8 +39,9 @@ jobs:
           body: |
             **EmiMatch v1.2.3 para Android**
 
-            Descargá `app-release.apk` en tu teléfono Android y abrí el archivo para instalarlo. Esta versión corrige la apertura de Mercado Pago desde Premium en Android: los planes de pago único abren el checkout en el navegador del dispositivo. Premium se activa únicamente cuando el webhook confirma el pago aprobado. También incluye la comprobación de versiones y la descarga integrada del APK con progreso visible y confirmación segura de instalación en Android.
-            Si Android muestra una advertencia, permití la instalación desde esa fuente solo si confías en el archivo que descargaste.
+            Incluye las mejoras web de EmiMatch: Descubrir con tarjeta violeta premium y preferencias plegables; bandeja de mensajes y solicitudes de Match; indicador Escribiendo… con correcciones de inicialización y presencia; separadores de fecha en conversaciones; selector de emojis dentro del botón de carita; diseño lavanda de mensajes, estados de actividad y herramientas de fotos y audios. Conserva las funciones existentes de chat, respuestas y confirmaciones de lectura.
+
+            Esta actualización se distribuye como APK directo para Android. No publica automáticamente una versión nueva en Google Play.
 
             Web oficial: https://emimatch.github.io/emimatch/
           files: release/app-release.apk
