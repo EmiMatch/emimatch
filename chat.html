@@ -1217,85 +1217,82 @@ requestListEl.addEventListener("click", event => {
 
 async function buildConversations(){
 
-  const matches =
-    await loadMatches();
+  const matches = await loadMatches();
+  const requestByMatch = Object.fromEntries(
+    matchRequests.map(request => [request.match_id, request])
+  );
 
-  const conversations = [];
-  const requestByMatch = Object.fromEntries(matchRequests.map(request => [request.match_id, request]));
+  // Preparar únicamente los matches que pueden aparecer en la bandeja.
+  const candidates = matches
+    .map(match => ({
+      match,
+      otherUserId: getOtherUser(match),
+      request: requestByMatch[match.id] || null
+    }))
+    .filter(item =>
+      item.otherUserId &&
+      (!item.request || item.request.status === "accepted")
+    );
 
-  for(
-    const match of matches
-  ){
+  // Mantener un límite de concurrencia para acelerar la carga
+  // sin disparar decenas de consultas simultáneas a Supabase.
+  const conversations = new Array(candidates.length);
+  let nextIndex = 0;
+  const workerCount = Math.min(4, candidates.length);
 
-    const otherUserId =
-      getOtherUser(match);
+  async function processCandidates(){
+    while(nextIndex < candidates.length){
+      const index = nextIndex++;
+      const { match, otherUserId, request } = candidates[index];
 
-    if(!otherUserId){
-      continue;
-    }
-
-    const request = requestByMatch[match.id] || null;
-    if(request && request.status !== "accepted"){
-      continue;
-    }
-
-    const [
-      lastMessage,
-      unreadCount,
-      profile
-    ] =
-      await Promise.all([
+      const [lastMessage, unreadCount, profile] = await Promise.all([
         getLastMessage(match.id),
         getUnreadCount(match.id),
         getProfile(otherUserId)
       ]);
 
-    /*
-     * No mostramos matches que todavía no tienen mensajes
-     * ni matches huérfanos de cuentas eliminadas/sin perfil.
-     * Los mensajes se conservan en la base de datos.
-     */
-    if((!lastMessage && request?.status !== "accepted") || !profile || !profile.id){
-      continue;
+      /*
+       * No mostramos matches que todavía no tienen mensajes
+       * ni matches huérfanos de cuentas eliminadas/sin perfil.
+       * Los mensajes se conservan en la base de datos.
+       */
+      if((!lastMessage && request?.status !== "accepted") || !profile || !profile.id){
+        continue;
+      }
+
+      conversations[index] = {
+        match,
+        otherUserId,
+        profile,
+        lastMessage,
+        request,
+        unreadCount
+      };
     }
-
-    conversations.push({
-
-      match,
-
-      otherUserId,
-
-      profile,
-
-      lastMessage,
-
-      request,
-
-      unreadCount
-
-    });
   }
 
-  conversations.sort(
-    (a,b) => {
+  if(workerCount){
+    await Promise.all(
+      Array.from({ length: workerCount }, () => processCandidates())
+    );
+  }
 
-      const dateA =
-        new Date(
-          a.lastMessage?.created_at || a.request?.responded_at || a.match?.created_at || 0
-        ).getTime();
+  const visibleConversations = conversations.filter(Boolean);
 
-      const dateB =
-        new Date(
-          b.lastMessage?.created_at || b.request?.responded_at || b.match?.created_at || 0
-        ).getTime();
+  visibleConversations.sort((a,b) => {
+    const dateA = new Date(
+      a.lastMessage?.created_at || a.request?.responded_at || a.match?.created_at || 0
+    ).getTime();
 
-      return dateB - dateA;
-    }
-  );
+    const dateB = new Date(
+      b.lastMessage?.created_at || b.request?.responded_at || b.match?.created_at || 0
+    ).getTime();
 
-  return conversations;
+    return dateB - dateA;
+  });
+
+  return visibleConversations;
 }
-
 
 /* =========================================================
    PREPARAR TEXTO DE PREVISUALIZACIÓN
