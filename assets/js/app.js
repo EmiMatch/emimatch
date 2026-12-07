@@ -95,9 +95,9 @@
     const title = document.createElement("strong");
     title.textContent = "Actualización disponible";
     const message = document.createElement("p");
-    message.textContent = "Ya está disponible EmiMatch " + latestVersion + ". " +
-      (releaseNotes ? String(releaseNotes) + " " : "") +
-      "La descarga se realizará dentro de la aplicación.";
+    // Mensaje fijo para distribución directa del APK; ignora notas remotas antiguas.
+    message.textContent = "Ya está disponible EmiMatch " + latestVersion +
+      ". Descargá e instalá la actualización directamente desde EmiMatch con el botón Actualizar ahora.";
     const progressContainer = document.createElement("div");
     progressContainer.className = "em-update-progress";
     progressContainer.hidden = true;
