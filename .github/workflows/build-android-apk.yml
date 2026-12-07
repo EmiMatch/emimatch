@@ -81,6 +81,9 @@ jobs:
           grep -q 'applicationId "com.emimatch.app"' android/app/build.gradle
           grep -q 'versionCode 16' android/app/build.gradle
           grep -q 'versionName "1.2.3"' android/app/build.gradle
+          grep -q 'version: "1.2.3"' assets/js/config.js
+          grep -q 'const ANDROID_VERSION = "1.2.3";' assets/js/app.js
+          grep -q '"latestVersion": "1.2.3"' version.json
           test -s android/app/src/main/AndroidManifest.xml
 
       - name: Preparar firma privada de publicación si está configurada
