@@ -4,7 +4,7 @@
 
 window.EMIMATCH_CONFIG = Object.freeze({
   appName: "EmiMatch",
-  version: "1.2.3",
+  version: "1.2.4",
 
   supabaseUrl:
     "https://kngiadwaesdbmvwivdev.supabase.co",
