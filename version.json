@@ -1,5 +1,5 @@
 {
   "app": "EmiMatch",
-  "latestVersion": "1.2.3",
-  "releaseNotes": "Incluye las mejoras web de EmiMatch: Descubrir con tarjeta violeta premium y preferencias plegables; bandeja de mensajes y solicitudes de Match; indicador Escribiendo… con correcciones de inicialización y presencia; separadores de fecha en conversaciones; selector de emojis dentro del botón de carita; diseño lavanda de mensajes, estados de actividad y herramientas de fotos y audios. Conserva las funciones existentes de chat, respuestas y confirmaciones de lectura."
+  "latestVersion": "1.2.4",
+  "releaseNotes": "Actualización independiente de EmiMatch: mejoras de interfaz y estabilidad. La actualización se descarga como APK directamente desde EmiMatch."
 }
