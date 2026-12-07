@@ -39,7 +39,7 @@ jobs:
           body: |
             **EmiMatch v1.2.4 para Android**
 
-Actualización independiente distribuida como APK directo. Incluye el aviso de actualización integrado y descarga del APK dentro de EmiMatch. No requiere Google Play.
+            Actualización independiente distribuida como APK directo. Incluye el aviso de actualización integrado y descarga del APK dentro de EmiMatch. No requiere Google Play.
 
             Incluye las mejoras web de EmiMatch: Descubrir con tarjeta violeta premium y preferencias plegables; bandeja de mensajes y solicitudes de Match; indicador Escribiendo… con correcciones de inicialización y presencia; separadores de fecha en conversaciones; selector de emojis dentro del botón de carita; diseño lavanda de mensajes, estados de actividad y herramientas de fotos y audios. Conserva las funciones existentes de chat, respuestas y confirmaciones de lectura.
 
