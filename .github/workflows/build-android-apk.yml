@@ -174,31 +174,32 @@ jobs:
           fi
           echo "Firma del APK release verificada; certificado SHA-256 presente y no corresponde a Android Debug."
 
-      - name: Comprobar compatibilidad de firma con la versión publicada 1.1.6
+      - name: Comprobar compatibilidad de firma con APK anteriores
         if: ${{ steps.prepare-signing.outputs.release_ready == 'true' }}
         shell: bash
         run: |
           set -euo pipefail
           APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
-          BASELINE_APK="$RUNNER_TEMP/emimatch-v1.1.6.apk"
-          BASELINE_URL="https://github.com/EmiMatch/emimatch/releases/download/v1.1.6/app-release.apk"
-          curl --fail --location --silent --show-error "$BASELINE_URL" --output "$BASELINE_APK"
-          test -s "$BASELINE_APK"
-          "$APKSIGNER" verify --print-certs "$BASELINE_APK" 2>&1 | tee "$RUNNER_TEMP/emimatch-baseline-v1.1.6-signature.txt"
-          "$APKSIGNER" verify --print-certs "android/app/build/outputs/apk/release/app-release.apk" 2>&1 | tee "$RUNNER_TEMP/emimatch-v1.2.4-signature.txt"
-          OLD_CERT="$(sed -n 's/.*Signer #1 certificate SHA-256 digest: *//p' "$RUNNER_TEMP/emimatch-baseline-v1.1.6-signature.txt" | head -n 1 | tr '[:upper:]' '[:lower:]')"
-          NEW_CERT="$(sed -n 's/.*Signer #1 certificate SHA-256 digest: *//p' "$RUNNER_TEMP/emimatch-v1.2.4-signature.txt" | head -n 1 | tr '[:upper:]' '[:lower:]')"
-          if [[ -z "$OLD_CERT" || -z "$NEW_CERT" ]]; then
-            echo "::error::No se pudo leer la huella de firma de ambos APK."
-            exit 1
-          fi
-          if [[ "$OLD_CERT" != "$NEW_CERT" ]]; then
-            echo "::error::La firma de v1.2.4 no coincide con el APK publicado v1.1.6. Se detiene la publicación para evitar un conflicto de instalación."
-            echo "Certificado base 1.1.6: $OLD_CERT"
-            echo "Certificado candidato 1.2.4: $NEW_CERT"
-            exit 1
-          fi
-          echo "Compatibilidad de firma confirmada: v1.1.6 y v1.2.4 usan el mismo certificado."
+          NEW_APK="android/app/build/outputs/apk/release/app-release.apk"
+          "$APKSIGNER" verify --print-certs "$NEW_APK" 2>&1 | tee "$RUNNER_TEMP/emimatch-candidate-signature.txt"
+          NEW_CERT="$(sed -n 's/.*Signer #1 certificate SHA-256 digest: *//p' "$RUNNER_TEMP/emimatch-candidate-signature.txt" | head -n 1 | tr '[:upper:]' '[:lower:]')"
+          test -n "$NEW_CERT"
+          for VERSION in 1.2.3 1.1.9 1.1.6; do
+            BASELINE_APK="$RUNNER_TEMP/emimatch-v${VERSION}.apk"
+            BASELINE_URL="https://github.com/EmiMatch/emimatch/releases/download/v${VERSION}/app-release.apk"
+            curl --fail --location --silent --show-error "$BASELINE_URL" --output "$BASELINE_APK"
+            test -s "$BASELINE_APK"
+            "$APKSIGNER" verify --print-certs "$BASELINE_APK" 2>&1 | tee "$RUNNER_TEMP/emimatch-v${VERSION}-signature.txt"
+            OLD_CERT="$(sed -n 's/.*Signer #1 certificate SHA-256 digest: *//p' "$RUNNER_TEMP/emimatch-v${VERSION}-signature.txt" | head -n 1 | tr '[:upper:]' '[:lower:]')"
+            if [[ -z "$OLD_CERT" || "$OLD_CERT" != "$NEW_CERT" ]]; then
+              echo "::error::La firma del APK nuevo no coincide con la versión anterior v${VERSION}. Se detiene la publicación para evitar que falle la actualización sobre la app instalada."
+              echo "Certificado anterior v${VERSION}: $OLD_CERT"
+              echo "Certificado candidato: $NEW_CERT"
+              exit 1
+            fi
+            echo "Firma compatible con v${VERSION}."
+          done
+          echo "La firma del APK nuevo coincide con las versiones anteriores comprobadas."
 
       - name: Publicar APK Android
         uses: actions/upload-artifact@v4
