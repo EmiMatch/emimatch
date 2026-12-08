@@ -1465,6 +1465,7 @@ let usuarioActual = null;
 let usuarioDestino = null;
 let matchActual = null;
 let bloqueado = false;
+let bloqueoPropio = false;
 let canalMensajes = null;
 let canalActividad = null;
 let typingTimer = null;
@@ -1840,90 +1841,89 @@ async function comprobarBloqueo() {
       );
 
   if (error) {
-
-    console.warn(
-      "No se pudo comprobar el bloqueo:",
-      error
-    );
-
+    console.warn("No se pudo comprobar el bloqueo:", error);
     bloqueado = false;
-
+    bloqueoPropio = false;
   } else {
-
-    bloqueado =
-      Array.isArray(data) &&
-      data.length > 0;
+    const bloqueos = Array.isArray(data) ? data : [];
+    bloqueado = bloqueos.length > 0;
+    bloqueoPropio = bloqueos.some(
+      bloqueo => bloqueo.blocker_id === usuarioActual.id
+    );
   }
 
+  actualizarBotonBloqueo();
   actualizarEstadoUsuario();
 
   if (bloqueado) {
-
-    inputMensaje.disabled =
-      true;
-
-    btnEnviar.disabled =
-      true;
-
-    btnBloquear.disabled =
-      true;
-
-    btnAdjuntarFoto.disabled =
-      true;
+    inputMensaje.disabled = true;
+    btnEnviar.disabled = true;
+    btnAdjuntarFoto.disabled = true;
     btnAdjuntarArchivo.disabled = true;
     btnGrabarAudio.disabled = true;
     btnEmoji.disabled = true;
+    emojiPicker.hidden = true;
+
+    const menu = document.getElementById("menuAccionesChat");
+    if (menu) {
+      menu.hidden = true;
+      menu.querySelectorAll("button").forEach(button => {
+        button.disabled = true;
+      });
+    }
 
     mostrarAvisoBloqueado();
-
     return;
   }
 
-  inputMensaje.disabled =
-    false;
-
-  btnEnviar.disabled =
-    true;
-
-  btnBloquear.disabled =
-    false;
-
-  btnAdjuntarFoto.disabled =
-    false;
+  inputMensaje.disabled = false;
+  btnEnviar.disabled = true;
+  btnAdjuntarFoto.disabled = false;
   btnAdjuntarArchivo.disabled = false;
   btnGrabarAudio.disabled = false;
   btnEmoji.disabled = false;
+
+  const menu = document.getElementById("menuAccionesChat");
+  if (menu) {
+    menu.querySelectorAll("button").forEach(button => {
+      button.disabled = false;
+    });
+  }
+
+  document.getElementById("bloqueadoInfo")?.remove();
+}
+
+function actualizarBotonBloqueo() {
+  if (bloqueoPropio) {
+    btnBloquear.textContent = "🔓";
+    btnBloquear.title = "Desbloquear usuario";
+    btnBloquear.setAttribute("aria-label", "Desbloquear usuario");
+    btnBloquear.disabled = false;
+  } else if (bloqueado) {
+    btnBloquear.textContent = "🚫";
+    btnBloquear.title = "Este usuario te bloqueó";
+    btnBloquear.setAttribute("aria-label", "Este usuario te bloqueó");
+    btnBloquear.disabled = true;
+  } else {
+    btnBloquear.textContent = "🚫";
+    btnBloquear.title = "Bloquear usuario";
+    btnBloquear.setAttribute("aria-label", "Bloquear usuario");
+    btnBloquear.disabled = false;
+  }
 }
 
 function mostrarAvisoBloqueado() {
+  const existente = document.getElementById("bloqueadoInfo");
+  if (existente) return;
 
-  const existente =
-    document.getElementById(
-      "bloqueadoInfo"
-    );
+  const aviso = document.createElement("div");
+  aviso.id = "bloqueadoInfo";
+  aviso.className = "bloqueado-info";
+  aviso.textContent = bloqueoPropio
+    ? "🚫 Bloqueaste a este usuario. Podés desbloquearlo para volver a conversar."
+    : "🚫 Este usuario te bloqueó. No podés enviar mensajes.";
 
-  if (existente) {
-    return;
-  }
-
-  const aviso =
-    document.createElement(
-      "div"
-    );
-
-  aviso.id =
-    "bloqueadoInfo";
-
-  aviso.className =
-    "bloqueado-info";
-
-  aviso.textContent =
-    "🚫 Esta conversación está bloqueada.";
-
-  messagesDiv.parentNode.insertBefore(
-    aviso,
-    messagesDiv
-  );
+  messagesDiv.parentNode.insertBefore(aviso, messagesDiv);
 }
 
 async function marcarMensajesRecibidosComoLeidos() {
@@ -2274,7 +2274,7 @@ function mostrarMensaje(mensaje) {
 }
   function activarRealtimeMensajes() {
 
-  if (!matchActual) {
+  if (!matchActual || bloqueado) {
     return;
   }
 
@@ -2311,7 +2311,7 @@ function mostrarMensaje(mensaje) {
         async (payload) => {
 
           const mensaje = payload?.new;
-          if (!mensaje?.id) return;
+          if (bloqueado || !mensaje?.id) return;
 
           // Si el destinatario tiene este chat abierto, el mensaje se marca leído.
           if (mensaje.sender_id !== usuarioActual.id) {
@@ -3483,85 +3483,108 @@ async function denunciarUsuario() {
 ========================================================= */
 
 async function bloquearUsuario() {
-
-  if (
-    !usuarioActual ||
-    !destinoId ||
-    bloqueado
-  ) {
+  if (!usuarioActual || !destinoId || (bloqueado && !bloqueoPropio)) {
     return;
   }
 
-  const confirmar =
-    window.confirm(
-      "¿Querés bloquear a este usuario?"
-    );
+  const desbloqueando = bloqueoPropio;
+  const confirmar = window.confirm(
+    desbloqueando
+      ? "¿Querés desbloquear a este usuario?"
+      : "¿Querés bloquear a este usuario?"
+  );
 
-  if (!confirmar) {
-    return;
-  }
+  if (!confirmar) return;
 
-  btnBloquear.disabled =
-    true;
+  btnBloquear.disabled = true;
 
   try {
+    let resultado;
 
-    const {
-      error
-    } =
-      await supabaseClient
+    if (desbloqueando) {
+      resultado = await supabaseClient
+        .from("user_blocks")
+        .delete()
+        .eq("blocker_id", usuarioActual.id)
+        .eq("blocked_id", destinoId);
+    } else {
+      resultado = await supabaseClient
         .from("user_blocks")
         .upsert(
           {
-            blocker_id:
-              usuarioActual.id,
-
-            blocked_id:
-              destinoId
+            blocker_id: usuarioActual.id,
+            blocked_id: destinoId
           },
-          {
-            onConflict:
-              "blocker_id,blocked_id"
-          }
+          { onConflict: "blocker_id,blocked_id" }
         );
-
-    if (error) {
-      throw error;
     }
 
-    bloqueado =
-      true;
+    if (resultado.error) throw resultado.error;
 
-    inputMensaje.disabled =
-      true;
+    bloqueado = !desbloqueando;
+    bloqueoPropio = !desbloqueando;
 
-    btnEnviar.disabled =
-      true;
+    if (bloqueado) {
+      inputMensaje.disabled = true;
+      btnEnviar.disabled = true;
+      btnAdjuntarFoto.disabled = true;
+      btnAdjuntarArchivo.disabled = true;
+      btnGrabarAudio.disabled = true;
+      btnEmoji.disabled = true;
+      emojiPicker.hidden = true;
 
-    btnAdjuntarFoto.disabled =
-      true;
+      const menu = document.getElementById("menuAccionesChat");
+      if (menu) {
+        menu.hidden = true;
+        menu.querySelectorAll("button").forEach(button => {
+          button.disabled = true;
+        });
+      }
 
-    mostrarAvisoBloqueado();
+      if (canalMensajes) {
+        supabaseClient.removeChannel(canalMensajes);
+        canalMensajes = null;
+      }
+      if (canalActividad) {
+        canalActividad.untrack();
+        supabaseClient.removeChannel(canalActividad);
+        canalActividad = null;
+      }
 
+      mostrarAvisoBloqueado();
+      alert("Usuario bloqueado correctamente.");
+    } else {
+      document.getElementById("bloqueadoInfo")?.remove();
+      inputMensaje.disabled = false;
+      btnAdjuntarFoto.disabled = false;
+      btnAdjuntarArchivo.disabled = false;
+      btnGrabarAudio.disabled = false;
+      btnEmoji.disabled = false;
+
+      const menu = document.getElementById("menuAccionesChat");
+      if (menu) {
+        menu.querySelectorAll("button").forEach(button => {
+          button.disabled = false;
+        });
+      }
+
+      actualizarEstadoBotonEnviar();
+      activarRealtimeMensajes();
+      activarPresenciaActividad();
+      alert("Usuario desbloqueado correctamente.");
+    }
+
+    actualizarBotonBloqueo();
     actualizarEstadoUsuario();
-
   } catch (error) {
-
-    console.error(
-      "Error bloqueando usuario:",
-      error
-    );
-
+    console.error("Error actualizando el bloqueo:", error);
     alert(
-      "No se pudo bloquear al usuario: " +
-      (
-        error?.message ||
-        "Error desconocido"
-      )
+      "No se pudo " +
+      (desbloqueando ? "desbloquear" : "bloquear") +
+      " al usuario: " +
+      (error?.message || "Error desconocido")
     );
-
-    btnBloquear.disabled =
-      false;
+    actualizarBotonBloqueo();
   }
 }
 
