@@ -958,6 +958,7 @@
       <!-- PERFIL PÚBLICO -->
 
       <a
+        id="publicProfileLink"
         class="menu-secondary"
         href="perfil-usuario.html"
       >
@@ -1221,6 +1222,11 @@
 
       }
 
+
+      const publicProfileLink = document.getElementById("publicProfileLink");
+      if (publicProfileLink && data.session.user?.id) {
+        publicProfileLink.href = "perfil-usuario.html?id=" + encodeURIComponent(data.session.user.id);
+      }
 
       /* ===================================================
          VERIFICAR ADMINISTRADOR
