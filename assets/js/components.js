@@ -46,7 +46,7 @@
           class="${currentPage === "chat.html" ? "active" : ""}"
           aria-label="Mensajes"
         >
-          <span class="em-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-8.8 8.4 9.4 9.4 0 0 1-4-.9L3 21l1.5-4.7a8.1 8.1 0 1 1 16.5-4.8Z"/><path d="M8 11h8M8 14h5"/></svg></span>
+          <span class="em-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-8.8 8.4 9.4 9.4 0 0 1-4-.9L3 21l1.5-4.7a8.1 8.1 0 1 1 16.5-4.8Z"/><path d="M8 11h8M8 14h5"/></svg><span class="em-nav-badge" hidden></span></span>
           <small>Mensajes</small>
         </a>
 
@@ -63,6 +63,111 @@
     `;
   }
 
+
+  function installMessageBadgeStyles() {
+    if (document.getElementById("em-nav-badge-styles")) return;
+
+    const style = document.createElement("style");
+    style.id = "em-nav-badge-styles";
+    style.textContent = `
+      .em-bottom-nav a[href="chat.html"] .em-nav-icon { position:relative; }
+      .em-nav-badge {
+        position:absolute; top:-7px; right:-11px; min-width:18px; height:18px;
+        padding:0 5px; display:flex; align-items:center; justify-content:center;
+        box-sizing:border-box; border:2px solid #171020; border-radius:999px;
+        background:#b65cff; color:#fff; font:700 10px/1 system-ui,sans-serif;
+        box-shadow:0 2px 8px rgba(0,0,0,.3); white-space:nowrap;
+      }
+      .em-nav-badge[hidden] { display:none !important; }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function setMessageBadge(count) {
+    const badge = document.querySelector(".em-nav-badge");
+    if (!badge) return;
+
+    const unread = Math.max(0, Number(count) || 0);
+    badge.hidden = unread === 0;
+    badge.textContent = unread > 99 ? "99+" : String(unread);
+    badge.setAttribute("aria-label", unread + " mensajes sin leer");
+    const link = badge.closest("a");
+    if (link) {
+      link.setAttribute("aria-label", unread > 0
+        ? "Mensajes, " + unread + " sin leer"
+        : "Mensajes");
+    }
+  }
+
+  async function initializeMessageBadge() {
+    const config = window.EMIMATCH_CONFIG || {};
+    const supabaseUrl = config.supabaseUrl || "";
+    const supabaseKey = config.supabaseKey || config.supabaseAnonKey || "";
+
+    if (!supabaseUrl || !supabaseKey || !window.supabase?.createClient) return;
+
+    try {
+      const client = window.supabase.createClient(supabaseUrl, supabaseKey);
+      const { data, error } = await client.auth.getSession();
+      if (error || !data?.session?.user?.id) return;
+
+      const userId = data.session.user.id;
+      let refreshInProgress = false;
+
+      async function refreshMessageBadge() {
+        if (refreshInProgress || document.visibilityState === "hidden") return;
+        refreshInProgress = true;
+
+        try {
+          const { data: matches, error: matchesError } = await client
+            .from("matches")
+            .select("id")
+            .or("user1_id.eq." + userId + ",user2_id.eq." + userId);
+
+          if (matchesError) throw matchesError;
+
+          const matchIds = (matches || []).map(match => match.id).filter(Boolean);
+          if (!matchIds.length) {
+            setMessageBadge(0);
+            return;
+          }
+
+          const { count, error: messagesError } = await client
+            .from("messages")
+            .select("id", { count: "exact", head: true })
+            .in("match_id", matchIds)
+            .neq("sender_id", userId)
+            .is("read_at", null);
+
+          if (messagesError) throw messagesError;
+          setMessageBadge(count || 0);
+        } catch (error) {
+          console.warn("EmiMatch: no se pudo actualizar el contador de mensajes.", error);
+        } finally {
+          refreshInProgress = false;
+        }
+      }
+
+      await refreshMessageBadge();
+
+      client
+        .channel("em-nav-unread-" + userId)
+        .on("postgres_changes", {
+          event: "*",
+          schema: "public",
+          table: "messages",
+          filter: "sender_id=neq." + userId
+        }, refreshMessageBadge)
+        .subscribe();
+
+      window.addEventListener("focus", refreshMessageBadge);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") refreshMessageBadge();
+      });
+    } catch (error) {
+      console.warn("EmiMatch: no se pudo iniciar el contador de mensajes.", error);
+    }
+  }
 
   function getHeaderHTML() {
     return `
@@ -140,6 +245,8 @@
       navigation.firstElementChild
     );
 
+    installMessageBadgeStyles();
+    initializeMessageBadge();
 
     document.body.classList.add(
       "em-with-navigation"
