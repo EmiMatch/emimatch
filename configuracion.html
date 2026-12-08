@@ -2,6 +2,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">  <title>Configuración - EmiMatch</title>  <link rel="stylesheet" href="assets/css/app.css">  <!-- Supabase -->  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  <!-- Configuración EmiMatch -->  <script src="assets/js/config.js"></script>  <link rel="stylesheet" href="assets/css/premium-refresh.css?v=20261014">
+  <style>
+    .blocked-users-box{margin-top:18px;padding:16px;border:1px solid rgba(228,195,109,.2);border-radius:18px;background:linear-gradient(145deg,rgba(228,195,109,.07),rgba(255,255,255,.025))}
+    .blocked-users-heading{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:17px}
+    .blocked-users-list{display:grid;gap:10px;margin-top:14px}
+    .blocked-user-row{display:flex;align-items:center;gap:12px;padding:11px;border:1px solid rgba(255,255,255,.08);border-radius:15px;background:rgba(0,0,0,.16)}
+    .blocked-user-avatar{width:48px;height:48px;flex:0 0 48px;border-radius:50%;object-fit:cover;background:#29233b;border:1px solid rgba(228,195,109,.25)}
+    .blocked-user-info{min-width:0;flex:1}
+    .blocked-user-name{display:block;color:#fff;font-weight:750;overflow-wrap:anywhere}
+    .blocked-user-meta{display:block;margin-top:3px;color:rgba(255,255,255,.52);font-size:12px}
+    .blocked-user-action{flex:0 0 auto;border:1px solid rgba(228,195,109,.42);border-radius:11px;padding:9px 11px;background:rgba(228,195,109,.1);color:#ffe7a0;font:inherit;font-size:12px;font-weight:750;cursor:pointer}
+    .blocked-user-action:disabled{opacity:.5;cursor:wait}
+    .blocked-users-state{padding:17px 12px;border:1px dashed rgba(255,255,255,.13);border-radius:14px;color:rgba(255,255,255,.58);font-size:13px;line-height:1.5;text-align:center}
+    @media(max-width:420px){.blocked-user-row{gap:9px;padding:9px}.blocked-user-avatar{width:42px;height:42px;flex-basis:42px}.blocked-user-action{padding:8px 9px;font-size:11px}}
+  </style>
 </head><body>  <main class="em-container em-section em-with-navigation"><section class="em-shell">
 
   <!-- =====================================================
@@ -96,6 +110,16 @@
     >
       🔐 Ver privacidad
     </a>
+
+    <div class="blocked-users-box">
+      <h3 class="blocked-users-heading">🚫 Usuarios bloqueados</h3>
+      <p class="em-muted" style="font-size:13px;margin:0;">
+        Solo vos podés ver esta lista. Podés desbloquear a alguien sin entrar en su conversación.
+      </p>
+      <div id="blockedUsersList" class="blocked-users-list" aria-live="polite">
+        <div class="blocked-users-state">Cargando usuarios bloqueados...</div>
+      </div>
+    </div>
 
   </div>
 
@@ -252,6 +276,9 @@
     const appVersion =
       document.getElementById("appVersion");
 
+    const blockedUsersList =
+      document.getElementById("blockedUsersList");
+
 
     let currentUser = null;
     let loggingOut = false;
@@ -309,6 +336,120 @@
     }
 
 
+
+    /* =====================================================
+       USUARIOS BLOQUEADOS
+    ====================================================== */
+
+    async function loadBlockedUsers() {
+      if (!blockedUsersList || !currentUser) return;
+
+      blockedUsersList.innerHTML =
+        '<div class="blocked-users-state">Cargando usuarios bloqueados...</div>';
+
+      try {
+        const { data: blocks, error: blocksError } = await supabase
+          .from("user_blocks")
+          .select("id,blocked_id,created_at")
+          .eq("blocker_id", currentUser.id)
+          .order("created_at", { ascending: false });
+
+        if (blocksError) throw blocksError;
+
+        if (!Array.isArray(blocks) || blocks.length === 0) {
+          blockedUsersList.innerHTML =
+            '<div class="blocked-users-state">💜 Todavía no bloqueaste a nadie.</div>';
+          return;
+        }
+
+        const blockedIds = [...new Set(blocks.map(block => block.blocked_id).filter(Boolean))];
+
+        const { data: profiles, error: profilesError } = await supabase
+          .from("profiles")
+          .select("id,nombre,edad,ciudad,foto_url")
+          .in("id", blockedIds);
+
+        if (profilesError) throw profilesError;
+
+        const profilesById = new Map(
+          (profiles || []).map(profile => [profile.id, profile])
+        );
+
+        blockedUsersList.innerHTML = blocks.map(block => {
+          const profile = profilesById.get(block.blocked_id) || {};
+          const name = profile.nombre || "Usuario de EmiMatch";
+          const details = [profile.edad ? profile.edad + " años" : "", profile.ciudad || ""]
+            .filter(Boolean)
+            .join(" · ");
+          const photo = /^https?:\/\//i.test(profile.foto_url || "")
+            ? profile.foto_url
+            : "";
+          const avatar = photo
+            ? '<img class="blocked-user-avatar" src="' + escapeHtml(photo) + '" alt="" loading="lazy">'
+            : '<div class="blocked-user-avatar" aria-hidden="true" style="display:grid;place-items:center;font-size:20px;">👤</div>';
+
+          return '<article class="blocked-user-row" data-block-row="' + escapeHtml(block.blocked_id) + '">' +
+            avatar +
+            '<div class="blocked-user-info">' +
+              '<span class="blocked-user-name">' + escapeHtml(name) + '</span>' +
+              '<span class="blocked-user-meta">' + escapeHtml(details || "Usuario bloqueado") + '</span>' +
+            '</div>' +
+            '<button class="blocked-user-action" type="button" data-unblock-id="' + escapeHtml(block.blocked_id) +
+              '" aria-label="Desbloquear ' + escapeHtml(name) + '">🔓 Desbloquear</button>' +
+          '</article>';
+        }).join("");
+      } catch (error) {
+        console.error("EmiMatch: error cargando usuarios bloqueados:", error);
+        blockedUsersList.innerHTML =
+          '<div class="blocked-users-state">No pudimos cargar la lista. Revisá tu conexión e intentá nuevamente.</div>';
+      }
+    }
+
+    async function unblockFromSettings(blockedId, button) {
+      if (!currentUser || !blockedId || !button) return;
+
+      if (!window.confirm("¿Querés desbloquear a este usuario?")) return;
+
+      button.disabled = true;
+      button.textContent = "Desbloqueando...";
+
+      try {
+        const { data, error } = await supabase
+          .from("user_blocks")
+          .delete()
+          .eq("blocker_id", currentUser.id)
+          .eq("blocked_id", blockedId)
+          .select("id");
+
+        if (error) throw error;
+        if (!data || data.length === 0) {
+          throw new Error("No se encontró el bloqueo para esta cuenta.");
+        }
+
+        const row = button.closest("[data-block-row]");
+        if (row) row.remove();
+
+        if (!blockedUsersList.querySelector("[data-block-row]")) {
+          blockedUsersList.innerHTML =
+            '<div class="blocked-users-state">💜 Todavía no bloqueaste a nadie.</div>';
+        }
+      } catch (error) {
+        console.error("EmiMatch: error desbloqueando desde configuración:", error);
+        alert("No se pudo desbloquear al usuario. Intentá nuevamente.");
+        button.disabled = false;
+        button.textContent = "🔓 Desbloquear";
+      }
+    }
+
+    if (blockedUsersList) {
+      blockedUsersList.addEventListener("click", event => {
+        const button = event.target.closest("[data-unblock-id]");
+        if (!button) return;
+        unblockFromSettings(button.dataset.unblockId, button);
+      });
+    }
+
+
     /* =====================================================
        CARGAR SESIÓN
     ====================================================== */
@@ -351,6 +492,7 @@
 
 
         renderAccount();
+        await loadBlockedUsers();
 
 
       } catch (error) {
