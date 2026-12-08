@@ -10,6 +10,7 @@
   <meta name="description" content="Conversación privada de EmiMatch.">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/emoji-picker-element@1.29.0/index.js"></script>
 
   <style>
     * {
@@ -1157,6 +1158,20 @@
       background:#332b1b;border-color:rgba(228,195,109,.48);outline:none;
     }
     #emojiPicker .emoji-picker-grid button:active { transform:scale(.92); }
+    #emojiPicker #emFullEmojiPicker {
+      display:block;width:100%;height:320px;max-height:calc(44dvh - 48px);
+      --num-columns:7;--emoji-size:1.35rem;--emoji-padding:.32rem;
+      --background:#171718;--border-color:rgba(228,195,109,.16);
+      --indicator-color:#e4c36d;--input-border-color:rgba(228,195,109,.28);
+      --input-font-color:#f5f1e7;--input-placeholder-color:#a9a39a;
+      --category-font-color:#e4c36d;--button-hover-background:#332b1b;
+      --button-active-background:#40351e;--outline-color:#e4c36d;
+      --border-radius:0 0 19px 19px;--border-size:0px;
+    }
+    #emojiPicker #emFullEmojiPicker::part(search) { color:#f5f1e7; }
+    @media(max-width:380px) {
+      #emojiPicker #emFullEmojiPicker { height:300px;--num-columns:7;--emoji-size:1.25rem;--emoji-padding:.25rem; }
+    }
     .composer #btnEmoji {
       border-radius:50% !important;
       background:linear-gradient(145deg,#292416,#171512) !important;
@@ -1347,9 +1362,7 @@
         <span>EMOJIS</span>
         <button id="btnCerrarEmoji" type="button" aria-label="Cerrar selector de emojis">×</button>
       </div>
-      <div class="emoji-picker-grid">
-        <button type="button" data-emoji="😀" aria-label="Insertar 😀">😀</button><button type="button" data-emoji="😃" aria-label="Insertar 😃">😃</button><button type="button" data-emoji="😄" aria-label="Insertar 😄">😄</button><button type="button" data-emoji="😁" aria-label="Insertar 😁">😁</button><button type="button" data-emoji="😆" aria-label="Insertar 😆">😆</button><button type="button" data-emoji="😅" aria-label="Insertar 😅">😅</button><button type="button" data-emoji="😂" aria-label="Insertar 😂">😂</button><button type="button" data-emoji="🤣" aria-label="Insertar 🤣">🤣</button><button type="button" data-emoji="🥰" aria-label="Insertar 🥰">🥰</button><button type="button" data-emoji="😍" aria-label="Insertar 😍">😍</button><button type="button" data-emoji="😘" aria-label="Insertar 😘">😘</button><button type="button" data-emoji="😉" aria-label="Insertar 😉">😉</button><button type="button" data-emoji="😊" aria-label="Insertar 😊">😊</button><button type="button" data-emoji="😎" aria-label="Insertar 😎">😎</button><button type="button" data-emoji="🤩" aria-label="Insertar 🤩">🤩</button><button type="button" data-emoji="🥳" aria-label="Insertar 🥳">🥳</button><button type="button" data-emoji="😢" aria-label="Insertar 😢">😢</button><button type="button" data-emoji="😭" aria-label="Insertar 😭">😭</button><button type="button" data-emoji="😮" aria-label="Insertar 😮">😮</button><button type="button" data-emoji="😴" aria-label="Insertar 😴">😴</button><button type="button" data-emoji="❤️" aria-label="Insertar ❤️">❤️</button><button type="button" data-emoji="🧡" aria-label="Insertar 🧡">🧡</button><button type="button" data-emoji="💛" aria-label="Insertar 💛">💛</button><button type="button" data-emoji="💚" aria-label="Insertar 💚">💚</button><button type="button" data-emoji="💙" aria-label="Insertar 💙">💙</button><button type="button" data-emoji="💜" aria-label="Insertar 💜">💜</button><button type="button" data-emoji="🖤" aria-label="Insertar 🖤">🖤</button><button type="button" data-emoji="💋" aria-label="Insertar 💋">💋</button><button type="button" data-emoji="👍" aria-label="Insertar 👍">👍</button><button type="button" data-emoji="👏" aria-label="Insertar 👏">👏</button><button type="button" data-emoji="🙏" aria-label="Insertar 🙏">🙏</button><button type="button" data-emoji="🔥" aria-label="Insertar 🔥">🔥</button><button type="button" data-emoji="🎉" aria-label="Insertar 🎉">🎉</button><button type="button" data-emoji="🌹" aria-label="Insertar 🌹">🌹</button><button type="button" data-emoji="💪" aria-label="Insertar 💪">💪</button><button type="button" data-emoji="🤗" aria-label="Insertar 🤗">🤗</button>
-      </div>
+      <emoji-picker id="emFullEmojiPicker" class="dark" locale="es" data-source="https://cdn.jsdelivr.net/npm/emoji-picker-element-data@^1/es/emojibase/data.json"></emoji-picker>
     </div>
     <button id="btnEmoji" class="emoji-toggle attach-photo" type="button" aria-label="Abrir selector de emojis" title="Emojis" aria-expanded="false" aria-controls="emojiPicker" disabled>😊</button>
     <button
@@ -2752,18 +2765,39 @@ function activarInputMensaje() {
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && !emojiPicker.hidden) cerrarSelectorEmoji();
   });
-  emojiPicker.addEventListener("click", event => {
-    const button = event.target.closest("[data-emoji]");
-    if (!button || inputMensaje.disabled) return;
-    const emoji = button.dataset.emoji;
-    const start = inputMensaje.selectionStart ?? inputMensaje.value.length;
-    const end = inputMensaje.selectionEnd ?? start;
-    inputMensaje.setRangeText(emoji, start, end, "end");
-    cerrarSelectorEmoji();
-    inputMensaje.focus();
-    ajustarAlturaInput();
-    actualizarEstadoBotonEnviar();
-  });
+  const pickerCompleto = document.getElementById("emFullEmojiPicker");
+  if (pickerCompleto) {
+    customElements.whenDefined("emoji-picker").then(() => {
+      pickerCompleto.i18n = {
+        categories: {
+          custom:"Personalizados", "smileys-emotion":"Caritas y emociones",
+          "people-body":"Personas y cuerpo", "animals-nature":"Animales y naturaleza",
+          "food-drink":"Comida y bebida", "travel-places":"Viajes y lugares",
+          activities:"Actividades", objects:"Objetos", symbols:"Símbolos", flags:"Banderas"
+        },
+        categoriesLabel:"Categorías", emojiUnsupportedMessage:"Tu navegador no admite emojis a color.",
+        favoritesLabel:"Favoritos", loadingMessage:"Cargando emojis…",
+        networkErrorMessage:"No se pudieron cargar los emojis.", regionLabel:"Selector de emojis",
+        searchLabel:"Buscar emojis", searchResultsLabel:"Resultados de búsqueda",
+        searchDescription:"Cuando aparezcan resultados, elegí un emoji.",
+        skinToneDescription:"Elegí un tono de piel.", skinToneLabel:"Elegir tono de piel",
+        skinTonesLabel:"Tonos de piel",
+        skinTones:["Predeterminado","Claro","Claro medio","Medio","Oscuro medio","Oscuro"]
+      };
+    });
+    pickerCompleto.addEventListener("emoji-click", event => {
+      if (inputMensaje.disabled) return;
+      const emoji = event.detail && event.detail.unicode;
+      if (!emoji) return;
+      const start = inputMensaje.selectionStart ?? inputMensaje.value.length;
+      const end = inputMensaje.selectionEnd ?? start;
+      inputMensaje.setRangeText(emoji, start, end, "end");
+      cerrarSelectorEmoji();
+      inputMensaje.focus();
+      ajustarAlturaInput();
+      actualizarEstadoBotonEnviar();
+    });
+  }
 
   btnAdjuntarFoto.addEventListener("click", () => {
     if (!bloqueado && matchActual && usuarioActual) {
