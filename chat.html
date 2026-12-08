@@ -1217,83 +1217,77 @@ requestListEl.addEventListener("click", event => {
 
 async function buildConversations(){
 
-  const matches =
-    await loadMatches();
+  const matches = await loadMatches();
+  const requestByMatch = Object.fromEntries(
+    matchRequests.map(request => [request.match_id, request])
+  );
 
-  const conversations = [];
-  const requestByMatch = Object.fromEntries(matchRequests.map(request => [request.match_id, request]));
+  // Primero filtramos los matches que pueden aparecer en la bandeja.
+  const candidates = matches
+    .map(match => ({
+      match,
+      otherUserId: getOtherUser(match),
+      request: requestByMatch[match.id] || null
+    }))
+    .filter(item =>
+      item.otherUserId &&
+      (!item.request || item.request.status === "accepted")
+    );
 
-  for(
-    const match of matches
-  ){
+  if(!candidates.length) return [];
 
-    const otherUserId =
-      getOtherUser(match);
+  // Los perfiles se consultan juntos, evitando una consulta por persona.
+  const otherUserIds = [...new Set(candidates.map(item => item.otherUserId))];
+  const { data: profiles, error: profilesError } = await client
+    .from("profiles")
+    .select("id,nombre,foto_url")
+    .in("id", otherUserIds);
 
-    if(!otherUserId){
-      continue;
-    }
+  if(profilesError) throw profilesError;
 
-    const request = requestByMatch[match.id] || null;
-    if(request && request.status !== "accepted"){
-      continue;
-    }
+  const profilesById = Object.fromEntries(
+    (profiles || []).map(profile => [profile.id, profile])
+  );
 
-    const [
-      lastMessage,
-      unreadCount,
-      profile
-    ] =
-      await Promise.all([
-        getLastMessage(match.id),
-        getUnreadCount(match.id),
-        getProfile(otherUserId)
-      ]);
+  // Los datos de cada match se piden en paralelo, no uno detrás de otro.
+  const conversations = await Promise.all(candidates.map(async item => {
+    const [lastMessage, unreadCount] = await Promise.all([
+      getLastMessage(item.match.id),
+      getUnreadCount(item.match.id)
+    ]);
+
+    const profile = profilesById[item.otherUserId];
 
     /*
      * No mostramos matches que todavía no tienen mensajes
      * ni matches huérfanos de cuentas eliminadas/sin perfil.
      * Los mensajes se conservan en la base de datos.
      */
-    if((!lastMessage && request?.status !== "accepted") || !profile || !profile.id){
-      continue;
+    if((!lastMessage && item.request?.status !== "accepted") || !profile || !profile.id){
+      return null;
     }
 
-    conversations.push({
-
-      match,
-
-      otherUserId,
-
+    return {
+      match: item.match,
+      otherUserId: item.otherUserId,
       profile,
-
       lastMessage,
-
-      request,
-
+      request: item.request,
       unreadCount
+    };
+  }));
 
-    });
-  }
-
-  conversations.sort(
-    (a,b) => {
-
-      const dateA =
-        new Date(
-          a.lastMessage?.created_at || a.request?.responded_at || a.match?.created_at || 0
-        ).getTime();
-
-      const dateB =
-        new Date(
-          b.lastMessage?.created_at || b.request?.responded_at || b.match?.created_at || 0
-        ).getTime();
-
+  return conversations
+    .filter(Boolean)
+    .sort((a,b) => {
+      const dateA = new Date(
+        a.lastMessage?.created_at || a.request?.responded_at || a.match?.created_at || 0
+      ).getTime();
+      const dateB = new Date(
+        b.lastMessage?.created_at || b.request?.responded_at || b.match?.created_at || 0
+      ).getTime();
       return dateB - dateA;
-    }
-  );
-
-  return conversations;
+    });
 }
 
 
