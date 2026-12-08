@@ -2807,9 +2807,12 @@ function activarInputMensaje() {
       btnEmoji.setAttribute("aria-expanded", "false");
     }
   });
-  btnMenuEmojis.addEventListener("click", () => {
+  btnMenuEmojis.addEventListener("click", event => {
+    event.stopPropagation();
+    if (bloqueado) return;
     cerrarMenuAcciones();
-    btnEmoji.click();
+    emojiPicker.hidden = false;
+    btnEmoji.setAttribute("aria-expanded", "true");
   });
   btnMenuFoto.addEventListener("click", () => {
     cerrarMenuAcciones();
