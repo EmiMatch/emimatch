@@ -1229,6 +1229,54 @@
       .typing-dots i { animation: none; opacity: .85; }
     }
   </style>
+  <style id="emimatch-chat-composer-refresh">
+    .composer { position:relative !important; }
+    .chat-plus-button,.record-audio {
+      width:43px;height:43px;min-width:43px;flex:0 0 43px;
+      display:inline-flex;align-items:center;justify-content:center;
+      border-radius:50%;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .chat-plus-button {
+      border:1px solid rgba(228,195,109,.62);
+      background:linear-gradient(145deg,#302817,#171512);color:#e8cb79;
+      font-size:29px;line-height:1;box-shadow:0 4px 14px rgba(180,139,49,.18);
+    }
+    .chat-plus-button:active,.record-audio:active { transform:scale(.92); }
+    .chat-actions-menu {
+      position:absolute;left:9px;bottom:calc(100% + 10px);z-index:1200;
+      width:190px;padding:7px;border:1px solid rgba(228,195,109,.35);
+      border-radius:17px;background:linear-gradient(145deg,#211d18,#111112);
+      box-shadow:0 15px 38px rgba(0,0,0,.30);
+    }
+    .chat-actions-menu[hidden] { display:none !important; }
+    .chat-actions-menu button {
+      display:flex;align-items:center;gap:11px;width:100%;min-height:46px;
+      padding:8px 11px;border:0;border-radius:11px;background:transparent;
+      color:#f5eee0;font:600 14px Arial,Helvetica,sans-serif;text-align:left;cursor:pointer;
+    }
+    .chat-actions-menu button:active,.chat-actions-menu button:hover { background:rgba(228,195,109,.13); }
+    .chat-actions-menu button span { width:25px;text-align:center;color:#e8cb79;font-size:20px; }
+    .record-audio {
+      border:1px solid rgba(228,195,109,.55);
+      background:linear-gradient(145deg,#302817,#171512);color:#e8cb79;
+      box-shadow:0 4px 14px rgba(180,139,49,.16);
+    }
+    .record-audio svg { width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round; }
+    .record-audio.is-recording {
+      background:linear-gradient(145deg,#a83245,#711d30) !important;color:#fff !important;
+      border-color:#e58b99 !important;box-shadow:0 0 0 5px rgba(168,50,69,.13),0 0 18px rgba(168,50,69,.35) !important;
+      animation:emRecordPulse 1.25s ease-in-out infinite;
+    }
+    @keyframes emRecordPulse { 50% { box-shadow:0 0 0 8px rgba(168,50,69,.08),0 0 22px rgba(168,50,69,.42); } }
+    .record-audio:disabled,.chat-plus-button:disabled { opacity:.45;cursor:not-allowed; }
+    #btnEmoji[hidden],#btnAdjuntarFoto[hidden],#btnAdjuntarArchivo[hidden] { display:none !important; }
+    @media(max-width:380px) {
+      .chat-plus-button,.record-audio { width:40px;height:40px;min-width:40px;flex-basis:40px; }
+      .chat-actions-menu { left:5px; }
+    }
+    @media(prefers-reduced-motion:reduce) { .record-audio.is-recording { animation:none; } }
+  </style>
 </head>
 
 <body>
@@ -1357,6 +1405,10 @@
   </div>
   <div class="composer">
 
+    <div id="menuAccionesChat" class="chat-actions-menu" hidden role="menu" aria-label="Más opciones">
+      <button id="btnMenuEmojis" type="button" role="menuitem"><span aria-hidden="true">😊</span> Emojis</button>
+      <button id="btnMenuFoto" type="button" role="menuitem"><span aria-hidden="true">▧</span> Adjuntar foto</button>
+    </div>
     <div id="emojiPicker" class="emoji-picker" hidden role="dialog" aria-label="Elegir emoji">
       <div class="emoji-picker-header">
         <span>EMOJIS</span>
@@ -1364,19 +1416,11 @@
       </div>
       <emoji-picker id="emFullEmojiPicker" class="dark" locale="en"></emoji-picker>
     </div>
-    <button id="btnEmoji" class="emoji-toggle attach-photo" type="button" aria-label="Abrir selector de emojis" title="Emojis" aria-expanded="false" aria-controls="emojiPicker" disabled>😊</button>
-    <button
-      id="btnAdjuntarFoto"
-      class="attach-photo"
-      type="button"
-      aria-label="Adjuntar foto"
-      title="Enviar foto"
-      disabled
-    >＋</button>
-
-    <button id="btnAdjuntarArchivo" class="attach-photo" type="button" aria-label="Adjuntar archivo" title="Enviar archivo" disabled>📎</button>
-
-    <button id="btnGrabarAudio" class="record-audio" type="button" aria-label="Grabar mensaje de voz" title="Grabar mensaje de voz" disabled>🎙️</button>
+    <button id="btnMasAcciones" class="chat-plus-button" type="button" aria-label="Abrir opciones" title="Más opciones" aria-expanded="false">＋</button>
+    <button id="btnEmoji" class="emoji-toggle attach-photo" type="button" aria-label="Abrir selector de emojis" title="Emojis" aria-expanded="false" aria-controls="emojiPicker" disabled hidden>😊</button>
+    <button id="btnAdjuntarFoto" class="attach-photo" type="button" aria-label="Adjuntar foto" title="Enviar foto" disabled hidden>＋</button>
+    <button id="btnAdjuntarArchivo" class="attach-photo" type="button" aria-label="Adjuntar archivo" title="Enviar archivo" disabled hidden>📎</button>
+    <button id="btnGrabarAudio" class="record-audio" type="button" aria-label="Grabar mensaje de voz" title="Grabar mensaje de voz" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"></path></svg></button>
 
     <textarea
       id="inputMensaje"
@@ -2745,6 +2789,36 @@ function activarInputMensaje() {
 
   btnGrabarAudio.addEventListener("click", manejarBotonAudio);
 
+  const btnMasAcciones = document.getElementById("btnMasAcciones");
+  const menuAccionesChat = document.getElementById("menuAccionesChat");
+  const btnMenuEmojis = document.getElementById("btnMenuEmojis");
+  const btnMenuFoto = document.getElementById("btnMenuFoto");
+  const cerrarMenuAcciones = () => {
+    menuAccionesChat.hidden = true;
+    btnMasAcciones.setAttribute("aria-expanded", "false");
+  };
+  btnMasAcciones.addEventListener("click", () => {
+    if (bloqueado) return;
+    const abrir = menuAccionesChat.hidden;
+    menuAccionesChat.hidden = !abrir;
+    btnMasAcciones.setAttribute("aria-expanded", String(abrir));
+    if (abrir) {
+      emojiPicker.hidden = true;
+      btnEmoji.setAttribute("aria-expanded", "false");
+    }
+  });
+  btnMenuEmojis.addEventListener("click", () => {
+    cerrarMenuAcciones();
+    btnEmoji.click();
+  });
+  btnMenuFoto.addEventListener("click", () => {
+    cerrarMenuAcciones();
+    btnAdjuntarFoto.click();
+  });
+  document.addEventListener("click", event => {
+    if (!menuAccionesChat.hidden && !menuAccionesChat.contains(event.target) && event.target !== btnMasAcciones) cerrarMenuAcciones();
+  });
+
   btnDenunciar.addEventListener("click", denunciarUsuario);
   const btnCerrarEmoji = document.getElementById("btnCerrarEmoji");
   const cerrarSelectorEmoji = () => {
@@ -2881,7 +2955,7 @@ function detenerGrabacionAudio(){if(temporizadorAudio)clearTimeout(temporizadorA
 function limpiarGrabacionAudio(){
   grabacionActiva=false;if(temporizadorAudio)clearTimeout(temporizadorAudio);temporizadorAudio=null;
   if(streamAudio){streamAudio.getTracks().forEach(t=>t.stop());streamAudio=null;}
-  grabadorAudio=null;btnGrabarAudio.classList.remove("is-recording");btnGrabarAudio.textContent="🎙️";btnGrabarAudio.title="Grabar mensaje de voz";
+  grabadorAudio=null;btnGrabarAudio.classList.remove("is-recording");btnGrabarAudio.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"></path></svg>';btnGrabarAudio.title="Grabar mensaje de voz";
   if(!bloqueado){btnAdjuntarFoto.disabled=false;inputMensaje.disabled=false;actualizarEstadoBotonEnviar();}
 }
 function abrirVistaPreviaAudio(blob,mime,extension,duracion){
