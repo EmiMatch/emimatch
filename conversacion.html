@@ -1635,25 +1635,65 @@ function activarControlesActividad() {
       return;
     }
     preferenciasActividad = next;
-    actualizarMiPresencia();
+    actualizarMiPresencia({ inmediato: true });
   };
   activityStatusSelect.addEventListener("change", guardar);
   activityVisibilitySelect.addEventListener("change", guardar);
 }
-async function actualizarMiPresencia() {
+let presenciaUltimaActualizacion = 0;
+let presenciaTimer = null;
+let presenciaEnCurso = false;
+let presenciaPendiente = false;
+
+async function actualizarMiPresencia({ inmediato = false } = {}) {
   if (!canalActividad) return;
-  const oculto = preferenciasActividad.activity_visibility === "nobody" || preferenciasActividad.activity_status === "invisible";
-  if (oculto) {
-    await canalActividad.untrack();
+
+  if (presenciaEnCurso) {
+    presenciaPendiente = true;
     return;
   }
-  await canalActividad.track({
-    user_id: usuarioActual.id,
-    activity_status: preferenciasActividad.activity_status,
-    activity_visibility: preferenciasActividad.activity_visibility,
-    typing: miEscribiendo,
-    online_at: new Date().toISOString()
-  });
+
+  const espera = inmediato ? 0 : Math.max(0, 1200 - (Date.now() - presenciaUltimaActualizacion));
+  if (presenciaTimer) {
+    if (!inmediato) return;
+    clearTimeout(presenciaTimer);
+    presenciaTimer = null;
+  }
+
+  presenciaTimer = setTimeout(async () => {
+    presenciaTimer = null;
+    const canal = canalActividad;
+    if (!canal) return;
+
+    presenciaEnCurso = true;
+    presenciaPendiente = false;
+    presenciaUltimaActualizacion = Date.now();
+
+    try {
+      const oculto = preferenciasActividad.activity_visibility === "nobody" ||
+        preferenciasActividad.activity_status === "invisible";
+
+      if (oculto) {
+        await canal.untrack();
+      } else {
+        await canal.track({
+          user_id: usuarioActual.id,
+          activity_status: preferenciasActividad.activity_status,
+          activity_visibility: preferenciasActividad.activity_visibility,
+          typing: miEscribiendo,
+          online_at: new Date().toISOString()
+        });
+      }
+    } catch (error) {
+      console.warn("No se pudo actualizar la presencia:", error);
+    } finally {
+      presenciaEnCurso = false;
+      if (presenciaPendiente && canalActividad === canal) {
+        presenciaPendiente = false;
+        actualizarMiPresencia();
+      }
+    }
+  }, espera);
 }
 function actualizarPresenciaDestino() {
   if (!canalActividad) return;
@@ -1674,7 +1714,7 @@ function activarPresenciaActividad() {
     .on("presence", { event: "leave" }, actualizarPresenciaDestino)
     .subscribe(async status => {
       if (status === "SUBSCRIBED") {
-        await actualizarMiPresencia();
+        await actualizarMiPresencia({ inmediato: true });
         actualizarPresenciaDestino();
       }
     });
