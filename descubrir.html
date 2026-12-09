@@ -270,6 +270,36 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(139,61,255,.24),transpa
 @media(prefers-reduced-motion:reduce){.discover-action,.filter-chevron{transition:none!important}}
 </style>
 
+
+<style id="emimatch-discover-list">
+.discover-search{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:13px 15px;border:1px solid rgba(166,119,255,.28);border-radius:16px;background:rgba(20,14,30,.92);box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.discover-search span{color:#c9a5ff;font-size:18px}
+.discover-search input{width:100%;min-width:0;border:0!important;outline:0;background:transparent!important;color:#f8f5ff!important;font-size:14px;padding:2px!important}
+.discover-search input::placeholder{color:#9589a8}
+.discover-filters-panel .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+.discover-filters-panel .filters input{box-sizing:border-box}
+.discover-filter-note{margin:2px 4px 4px;color:#a99db8;font-size:11px;line-height:1.5}
+.discover-results-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:17px 2px 10px}
+.discover-results-heading h2{margin:0;color:#f7f1ff;font-size:16px}
+.discover-results-heading span{color:#a99db8;font-size:11px}
+.discover-list{display:grid;gap:10px}
+.discover-person-row{display:flex;align-items:center;gap:12px;min-width:0;padding:12px;border:1px solid rgba(173,112,255,.24);border-radius:19px;background:linear-gradient(145deg,rgba(27,19,40,.98),rgba(13,10,20,.98));box-shadow:0 10px 26px rgba(0,0,0,.22)}
+.discover-person-photo-link{display:block;flex:0 0 62px;width:62px;height:62px;overflow:hidden;border:1px solid rgba(201,165,255,.4);border-radius:17px;background:#20162d}
+.discover-person-photo{display:block;width:100%;height:100%;object-fit:cover}
+.discover-person-main{flex:1;min-width:0}
+.discover-person-name{display:block;margin:0 0 4px;color:#fff;font-size:15px;font-weight:800;text-decoration:none;overflow-wrap:anywhere}
+.discover-person-city{margin:0 0 6px;color:#b9accb;font-size:12px}
+.discover-person-interests{display:flex;flex-wrap:wrap;gap:5px}
+.discover-person-interest{padding:4px 7px;border:1px solid rgba(155,91,255,.22);border-radius:20px;background:rgba(94,39,159,.2);color:#d9c5f2;font-size:10px}
+.discover-person-actions{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;gap:7px}
+.discover-person-open,.discover-person-like,.discover-person-block{display:flex;align-items:center;justify-content:center;min-width:40px;min-height:36px;padding:7px 10px;border-radius:11px;font-size:12px;font-weight:800;text-decoration:none;cursor:pointer}
+.discover-person-open{border:1px solid rgba(177,124,255,.3);background:rgba(53,34,75,.7);color:#e8d8ff}
+.discover-person-like{width:40px;min-height:38px;border:1px solid rgba(214,180,255,.5);background:linear-gradient(135deg,#7127d8,#a85cff);color:white;font-size:19px}
+.discover-person-block{min-width:40px;min-height:30px;border:1px solid rgba(255,255,255,.1);background:transparent;color:#998ba9;font-size:10px}
+.discover-empty{padding:25px 18px;border:1px solid rgba(151,91,255,.24);border-radius:18px;background:#130d1e;color:#d8cce7;text-align:center;font-size:13px;line-height:1.5}
+@media(max-width:420px){.discover-person-row{gap:9px;padding:10px}.discover-person-photo-link{flex-basis:56px;width:56px;height:56px}.discover-person-name{font-size:14px}.discover-person-open{padding:6px 8px;font-size:11px}.discover-filters-panel .filters{grid-template-columns:1fr}}
+</style>
+
 </head>
 
 <body>
@@ -290,6 +320,11 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(139,61,255,.24),transpa
       <span aria-hidden="true">☷</span><span>Preferencias</span><span class="filter-chevron" aria-hidden="true">⌄</span>
     </button>
   </header>
+
+  <label class="discover-search" for="nameCitySearch">
+    <span aria-hidden="true">⌕</span>
+    <input id="nameCitySearch" type="search" placeholder="Buscar por nombre o ciudad..." autocomplete="off" aria-label="Buscar por nombre o ciudad">
+  </label>
 
   <div id="discoverFiltersPanel" class="discover-filters-panel" hidden>
     <section id="genderPreferences" class="gender-preferences" aria-labelledby="genderPreferencesTitle">
@@ -314,7 +349,9 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(139,61,255,.24),transpa
       <input id="minAge" type="number" min="18" max="100" placeholder="Edad mínima" aria-label="Edad mínima">
       <input id="maxAge" type="number" min="18" max="100" placeholder="Edad máxima" aria-label="Edad máxima">
       <input id="cityFilter" type="text" placeholder="Ciudad" aria-label="Filtrar por ciudad">
+      <input id="interestFilter" type="search" placeholder="Intereses (ej. música)" aria-label="Filtrar por intereses">
       <button id="filterBtn" type="button">Aplicar filtros</button>
+      <p class="discover-filter-note">La conexión en línea se mostrará cuando esté disponible fuera de los Matches, respetando la privacidad de cada perfil.</p>
     </section>
   </div>
 
@@ -681,115 +718,94 @@ async function refreshLikeQuota() {
 ========================= */
 
 function render() {
+  const container = $("profileContainer");
+  const searchTerm = $("nameCitySearch").value.trim().toLocaleLowerCase("es-AR");
+  const interestTerm = $("interestFilter").value.trim().toLocaleLowerCase("es-AR");
 
-  const container =
-    $("profileContainer");
+  const visibleProfiles = profiles.filter(profile => {
+    const name = String(profile.nombre || "").toLocaleLowerCase("es-AR");
+    const city = String(profile.ciudad || "").toLocaleLowerCase("es-AR");
+    const interests = String(profile.intereses || "").toLocaleLowerCase("es-AR");
+    const matchesSearch = !searchTerm || name.includes(searchTerm) || city.includes(searchTerm);
+    const matchesInterest = !interestTerm || interests.includes(interestTerm);
+    return matchesSearch && matchesInterest;
+  });
 
-  if (index >= profiles.length) {
+  $("status").textContent = visibleProfiles.length
+    ? visibleProfiles.length + (visibleProfiles.length === 1 ? " persona encontrada" : " personas encontradas")
+    : "No hay perfiles que coincidan con tu búsqueda.";
 
-    container.innerHTML =
-      '<div class="empty">' +
-      'No hay más perfiles disponibles con estos filtros.' +
-      '</div>';
-
-    $("status").textContent =
-      "Sin nuevos perfiles";
-
+  if (!visibleProfiles.length) {
+    container.innerHTML = '<div class="discover-empty">No encontramos personas con esos criterios.<br>Probá cambiar la búsqueda o quitar algún filtro.</div>';
     return;
   }
 
-  const profile =
-    profiles[index];
-  /* =========================
-   REGISTRAR VISITA AL PERFIL
-========================= */
-
-/* REGISTRAR VISITA AL PERFIL */
-
-if (profile && user && profile.id !== user.id) {
-const visitKey = `emimatch_visit_${user.id}_${profile.id}`;
-
-if (!sessionStorage.getItem(visitKey)) {
-client
-.from("profile_views")
-.insert({
-viewer_id: user.id,
-profile_id: profile.id
-})
-.then(({ error }) => {
-if (error) {
-sessionStorage.removeItem(visitKey);
-console.error("Error al registrar visita:", error.message);
-} else {
-sessionStorage.setItem(visitKey, "done");
-}
-})
-.catch(error => {
-sessionStorage.removeItem(visitKey);
-console.error("Error de conexión al registrar visita:", error);
-});
-}
-}
-
-const photo =
-profile.foto_url ||
-"https://placehold.co/400x400?text=EmiMatch";
-
-
-  const interestItems = String(profile.intereses || "")
-    .split(/[,|]/)
-    .map(item => item.trim())
-    .filter(Boolean)
-    .slice(0, 6);
-  const interestMarkup = interestItems.length
-    ? interestItems.map(item => `<span class="interest-chip">${esc(item)}</span>`).join("")
-    : '<span class="interest-empty">Todavía no agregó intereses</span>';
-
   container.innerHTML = `
-    <article class="discover-profile-card">
-      <div class="profile-photo-wrap">
-        <img class="discover-profile-photo" src="${esc(photo)}" alt="Foto de ${esc(profile.nombre)}" loading="eager">
-        <div class="photo-overlay"></div>
-        <div class="profile-photo-count" aria-label="Foto de perfil">♡ EmiMatch</div>
-        <div class="profile-identity">
-          <h2>${esc(profile.nombre)}, ${esc(profile.edad)}</h2>
-          <p class="profile-location"><span aria-hidden="true">⌖</span> ${esc(profile.ciudad || "Ubicación no indicada")}</p>
-        </div>
-      </div>
-      <div class="discover-profile-details">
-        <section class="profile-about">
-          <h3><span aria-hidden="true">✦</span> Sobre mí</h3>
-          <p class="bio">${esc(profile.descripcion || "Esta persona todavía no agregó una descripción.")}</p>
-        </section>
-        <section class="profile-interests">
-          <h3><span aria-hidden="true">✧</span> Intereses</h3>
-          <div class="interest-list">${interestMarkup}</div>
-        </section>
-      </div>
-      <div class="discover-actions" aria-label="Acciones del perfil">
-        <button class="discover-action discover-pass" type="button" onclick="swipe('dislike')" aria-label="Pasar" title="Pasar"><span aria-hidden="true">×</span><small>Pasar</small></button>
-        <button class="discover-action discover-like" type="button" onclick="swipe('like')" aria-label="Me gusta" title="Me gusta"><span aria-hidden="true">♥</span><small>Me gusta</small></button>
-        <button class="discover-action discover-block" type="button" onclick="blockUser()" aria-label="Bloquear perfil" title="Bloquear perfil"><span aria-hidden="true">⊘</span><small>Bloquear</small></button>
-      </div>
-    </article>
+    <div class="discover-results-heading">
+      <h2>Personas para conocer</h2>
+      <span>${visibleProfiles.length} resultados</span>
+    </div>
+    <div class="discover-list">
+      ${visibleProfiles.map(profile => {
+        const photo = profile.foto_url || "https://placehold.co/120x120?text=EmiMatch";
+        const interests = String(profile.intereses || "").split(/[,|]/).map(item => item.trim()).filter(Boolean).slice(0, 2);
+        const interestMarkup = interests.length
+          ? interests.map(item => `<span class="discover-person-interest">${esc(item)}</span>`).join("")
+          : '<span class="discover-person-interest">Sin intereses indicados</span>';
+        const profileId = esc(profile.id);
+        const profileUrl = "perfil-usuario.html?id=" + encodeURIComponent(profile.id);
+        return `
+          <article class="discover-person-row">
+            <a class="discover-person-photo-link" href="${esc(profileUrl)}" onclick="openPublicProfile('${profileId}');return false;" aria-label="Ver perfil de ${esc(profile.nombre)}">
+              <img class="discover-person-photo" src="${esc(photo)}" alt="Foto de ${esc(profile.nombre)}" loading="lazy">
+            </a>
+            <div class="discover-person-main">
+              <a class="discover-person-name" href="${esc(profileUrl)}" onclick="openPublicProfile('${profileId}');return false;">${esc(profile.nombre || "Usuario")}${profile.edad ? ", " + esc(profile.edad) : ""}</a>
+              <p class="discover-person-city">⌖ ${esc(profile.ciudad || "Ubicación no indicada")}</p>
+              <div class="discover-person-interests">${interestMarkup}</div>
+            </div>
+            <div class="discover-person-actions" aria-label="Acciones para ${esc(profile.nombre)}">
+              <a class="discover-person-open" href="${esc(profileUrl)}" onclick="openPublicProfile('${profileId}');return false;">Ver</a>
+              <button class="discover-person-like" type="button" onclick="swipeProfile('${profileId}','like')" aria-label="Me gusta a ${esc(profile.nombre)}" title="Me gusta">♥</button>
+              <button class="discover-person-block" type="button" onclick="blockUser('${profileId}')" aria-label="Bloquear a ${esc(profile.nombre)}" title="Bloquear">Bloquear</button>
+            </div>
+          </article>
+        `;
+      }).join("")}
+    </div>
   `;
-
-  $("status").textContent =
-    "Perfil " +
-    (index + 1) +
-    " de " +
-    profiles.length;
 }
 
+async function openPublicProfile(profileId) {
+  const profile = profiles.find(item => item.id === profileId);
+  if (!profile) return;
+  const visitKey = `emimatch_visit_${user.id}_${profile.id}`;
+  if (!sessionStorage.getItem(visitKey)) {
+    try {
+      const { error } = await client.from("profile_views").insert({ viewer_id: user.id, profile_id: profile.id });
+      if (error) console.error("Error al registrar visita:", error.message);
+      else sessionStorage.setItem(visitKey, "done");
+    } catch (error) {
+      console.error("Error al registrar visita:", error);
+    }
+  }
+  window.location.href = "perfil-usuario.html?id=" + encodeURIComponent(profile.id);
+}
+
+function swipeProfile(profileId, action) {
+  return swipe(action, profileId);
+}
 
 /* =========================
    LIKE / DISLIKE
 ========================= */
 
-async function swipe(action) {
+async function swipe(action, targetId = null) {
 
-  const profile =
-    profiles[index];
+  const targetIndex = targetId
+    ? profiles.findIndex(item => item.id === targetId)
+    : index;
+  const profile = profiles[targetIndex];
 
   if (!profile) {
     return;
@@ -1023,8 +1039,8 @@ async function swipe(action) {
      SIGUIENTE PERFIL
   ========================= */
 
-  index++;
-
+  profiles.splice(targetIndex, 1);
+  index = 0;
   render();
 }
 
@@ -1033,10 +1049,12 @@ async function swipe(action) {
    BLOQUEAR USUARIO
 ========================= */
 
-async function blockUser() {
+async function blockUser(targetId = null) {
 
-  const profile =
-    profiles[index];
+  const targetIndex = targetId
+    ? profiles.findIndex(item => item.id === targetId)
+    : index;
+  const profile = profiles[targetIndex];
 
   if (!profile) {
     return;
@@ -1077,9 +1095,8 @@ async function blockUser() {
 
 
   blocked.push(profile.id);
-
-  index++;
-
+  profiles.splice(targetIndex, 1);
+  index = 0;
   render();
 }
 
@@ -1147,11 +1164,9 @@ filterToggle?.addEventListener("click", () => {
    FILTROS
 ========================= */
 
-$("filterBtn").onclick =
-  () => {
-
-    load();
-  };
+$("filterBtn").onclick = () => { load(); };
+$("nameCitySearch").addEventListener("input", render);
+$("interestFilter").addEventListener("input", render);
 
 
 /* =========================
