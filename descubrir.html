@@ -450,6 +450,15 @@ async function start() {
    PREFERENCIAS DE GÉNERO
 ========================= */
 
+function normalizeGenderIdentity(value) {
+  return ["woman","man","nonbinary","another","prefer_not_to_say"].includes(value) ? value : "";
+}
+function genderGroup(identity) {
+  if (identity === "woman") return "women";
+  if (identity === "man") return "men";
+  if (identity === "nonbinary") return "nonbinary";
+  return "other";
+}
 async function loadGenderPreferences() {
   const { data: preferenceData, error } = await client
     .from("user_preferences")
