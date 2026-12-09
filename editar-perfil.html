@@ -433,6 +433,15 @@ button.save,.save { background:linear-gradient(135deg,#b9913d,#f0d88b)!important
   #interestsSocialSection input:focus { border-color:rgba(240,216,139,.75); box-shadow:0 0 0 3px rgba(217,180,91,.13); }
 </style>
   <link rel="stylesheet" href="assets/css/premium-refresh.css?v=20261014">
+<style id="emimatch-location-editor">
+.location-sharing-card{margin:18px 0;padding:17px;border:1px solid rgba(139,114,255,.28);border-radius:18px;background:linear-gradient(145deg,rgba(33,24,52,.9),rgba(13,12,20,.96));color:#f8f5ff}
+.location-sharing-card h2{margin:0 0 8px;font-size:17px;color:#d7c2ff}
+.location-sharing-card p{font-size:12px;line-height:1.55;color:#c5bad6}
+.location-sharing-actions{display:flex;gap:9px;flex-wrap:wrap}
+.location-sharing-actions button{flex:1;min-height:42px;padding:10px;border:1px solid rgba(177,124,255,.35);border-radius:12px;background:#251738;color:#f4eaff;font-weight:700}
+.location-sharing-actions button:first-child{background:linear-gradient(135deg,#7127d8,#a85cff);color:#fff}
+@media(max-width:420px){.location-sharing-actions{flex-direction:column}}
+</style>
 </head>
 
 <body>
@@ -516,6 +525,21 @@ button.save,.save { background:linear-gradient(135deg,#b9913d,#f0d88b)!important
 
         </div>
 
+
+        <div class="field">
+          <label for="provincia">Provincia</label>
+          <input id="provincia" type="text" maxlength="100" placeholder="Buenos Aires" autocomplete="address-level1">
+        </div>
+
+        <section class="location-sharing-card" aria-labelledby="locationSharingTitle">
+          <h2 id="locationSharingTitle">📍 Gente cerca</h2>
+          <p>Si querés, permití que EmiMatch use tu ubicación aproximada para mostrarte personas de zonas próximas. Tu ubicación exacta no se guarda ni se muestra.</p>
+          <div class="location-sharing-actions">
+            <button id="enableApproxLocation" type="button">Usar mi ubicación aproximada</button>
+            <button id="disableApproxLocation" type="button">Desactivar</button>
+          </div>
+          <p id="locationSharingStatus" role="status" aria-live="polite">La ubicación es opcional. También podés completar ciudad y provincia manualmente.</p>
+        </section>
 
         <div class="field">
 
@@ -935,7 +959,7 @@ button.save,.save { background:linear-gradient(135deg,#b9913d,#f0d88b)!important
         await supabase
           .from("profiles")
           .select(
-            "id,nombre,edad,ciudad,descripcion,foto_url,intereses,facebook,instagram,twitter,gender_identity"
+            "id,nombre,edad,ciudad,provincia,descripcion,foto_url,intereses,facebook,instagram,twitter,gender_identity"
           )
           .eq("id", user.id)
           .maybeSingle();
@@ -956,6 +980,8 @@ button.save,.save { background:linear-gradient(135deg,#b9913d,#f0d88b)!important
 
         $("ciudad").value =
           data.ciudad || "";
+
+        $("provincia").value = data.provincia || "";
 
         $("descripcion").value =
           data.descripcion || "";
@@ -1015,6 +1041,70 @@ button.save,.save { background:linear-gradient(135deg,#b9913d,#f0d88b)!important
     }
 
 
+    async function updateLocationStatus() {
+      const status = $("locationSharingStatus");
+      if (!status) return;
+      const { data, error } = await supabase.rpc("has_my_approx_location");
+      if (error) {
+        status.textContent = "Podés activar la ubicación aproximada cuando quieras.";
+        return;
+      }
+      status.textContent = data === true
+        ? "Ubicación aproximada activada. Solo se usa para encontrar personas de zonas próximas."
+        : "La ubicación es opcional. También podés completar ciudad y provincia manualmente.";
+    }
+
+    async function enableApproxLocation() {
+      const status = $("locationSharingStatus");
+      const button = $("enableApproxLocation");
+      if (!navigator.geolocation) {
+        status.textContent = "Este dispositivo no permite obtener la ubicación desde el navegador.";
+        return;
+      }
+      button.disabled = true;
+      status.textContent = "Esperando permiso de ubicación...";
+      navigator.geolocation.getCurrentPosition(async position => {
+        try {
+          const { error } = await supabase.rpc("set_my_approx_location", {
+            p_lat: position.coords.latitude,
+            p_lon: position.coords.longitude,
+            p_enabled: true
+          });
+          if (error) throw error;
+          status.textContent = "Ubicación aproximada activada. Guardamos una zona general, no tu punto exacto.";
+        } catch (error) {
+          console.error("No se pudo guardar la ubicación aproximada:", error);
+          status.textContent = "No se pudo activar la ubicación. Intentá nuevamente.";
+        } finally {
+          button.disabled = false;
+        }
+      }, error => {
+        console.warn("Permiso/ubicación no disponible:", error);
+        status.textContent = error.code === 1
+          ? "No diste permiso. Podés seguir usando EmiMatch con ciudad y provincia."
+          : "No pudimos obtener la ubicación. Podés completar ciudad y provincia manualmente.";
+        button.disabled = false;
+      }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 });
+    }
+
+    async function disableApproxLocation() {
+      const status = $("locationSharingStatus");
+      const button = $("disableApproxLocation");
+      button.disabled = true;
+      try {
+        const { error } = await supabase.rpc("set_my_approx_location", {
+          p_lat: null, p_lon: null, p_enabled: false
+        });
+        if (error) throw error;
+        status.textContent = "Ubicación aproximada desactivada y eliminada.";
+      } catch (error) {
+        console.error("No se pudo desactivar la ubicación:", error);
+        status.textContent = "No se pudo desactivar. Intentá nuevamente.";
+      } finally {
+        button.disabled = false;
+      }
+    }
+
     async function saveProfile(event) {
 
       event.preventDefault();
@@ -1029,6 +1119,7 @@ button.save,.save { background:linear-gradient(135deg,#b9913d,#f0d88b)!important
 
       const ciudad =
         $("ciudad").value.trim();
+      const provincia = $("provincia").value.trim();
 
       const descripcion =
         $("descripcion").value.trim();
@@ -1107,6 +1198,7 @@ button.save,.save { background:linear-gradient(135deg,#b9913d,#f0d88b)!important
               nombre,
               edad,
               ciudad,
+              provincia,
               descripcion,
               intereses,
               facebook,
@@ -1789,9 +1881,13 @@ button.save,.save { background:linear-gradient(135deg,#b9913d,#f0d88b)!important
         await initSupabase();
 
         await loadProfile();
+        await updateLocationStatus();
 
         await loadAlbum();
 
+
+        $("enableApproxLocation")?.addEventListener("click", enableApproxLocation);
+        $("disableApproxLocation")?.addEventListener("click", disableApproxLocation);
 
         $("profileForm")
           ?.addEventListener(

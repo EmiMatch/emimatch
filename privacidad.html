@@ -114,7 +114,8 @@
 
         <li>Nombre.</li>
         <li>Edad.</li>
-        <li>Ciudad.</li>
+        <li>Ciudad y provincia.</li>
+        <li>Ubicación aproximada opcional, solo si el usuario autoriza su uso para encontrar personas de zonas próximas.</li>
         <li>Descripción personal.</li>
         <li>Intereses.</li>
         <li>Fotografía de perfil.</li>
@@ -171,6 +172,7 @@
         <li>Crear y administrar cuentas.</li>
         <li>Permitir el inicio de sesión.</li>
         <li>Mostrar perfiles dentro de la plataforma.</li>
+        <li>Mostrar personas de zonas próximas cuando el usuario activa voluntariamente la ubicación aproximada.</li>
         <li>Guardar y actualizar información del perfil.</li>
         <li>Gestionar preferencias de "Me gusta" y "Pasar".</li>
         <li>Crear y mostrar matches.</li>
@@ -202,8 +204,8 @@
       </p>
 
       <p>
-        Esto puede incluir nombre, edad, ciudad, fotografía,
-        descripción e intereses.
+        Esto puede incluir nombre, edad, ciudad, provincia, fotografía,
+        descripción e intereses. La ubicación aproximada del dispositivo no se muestra; se utiliza únicamente para calcular cercanía cuando el usuario lo autoriza.
       </p>
 
       <div class="aviso">
@@ -341,7 +343,7 @@
 
       <p>
         Cuando determinada información ya no sea necesaria,
-        podrá eliminarse o anonimizarse cuando corresponda.
+        podrá eliminarse o anonimizarse cuando corresponda. La ubicación aproximada se guarda en una tabla privada con coordenadas redondeadas a una zona general y puede desactivarse y eliminarse desde Editar perfil. No se almacena ni se muestra el punto GPS exacto.
       </p>
 
       <h2>12. Eliminación de cuenta y datos</h2>
