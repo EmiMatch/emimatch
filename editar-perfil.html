@@ -453,6 +453,27 @@ button.save,.save { background:linear-gradient(135deg,#b9913d,#f0d88b)!important
 .location-sharing-privacy span{color:#9bd6b0;font-size:15px;line-height:1}
 @media(max-width:420px){.location-sharing-card{padding:15px}.location-sharing-actions{flex-direction:column}.location-sharing-actions button{width:100%}.location-sharing-optional{font-size:9px;padding:5px 7px}}
 </style>
+
+<style id="emimatch-professional-profile-editor">
+/* Rediseño visual: conserva los IDs y la lógica del formulario existente. */
+.page{max-width:760px}.topbar{margin:0 auto 18px}.card{padding:clamp(16px,3vw,28px);border-radius:28px;background:linear-gradient(160deg,rgba(31,25,48,.98),rgba(12,13,23,.98));border-color:rgba(174,143,235,.22)}
+.intro{padding:4px 2px 18px;margin:0}.intro h2{font-size:24px;letter-spacing:-.03em;color:#f5efff}.intro p{max-width:52ch;color:#bdb2d2}
+.section{margin-top:16px;padding:19px;border-radius:20px;background:linear-gradient(145deg,rgba(35,29,52,.82),rgba(19,18,29,.9));border-color:rgba(174,143,235,.17);box-shadow:0 10px 26px rgba(0,0,0,.13)}
+.section-title{margin-bottom:16px}.section-title h2{font-size:17px;letter-spacing:-.015em;color:#eadcff}.section-title p{font-size:12px;color:#b5a9c9}
+.field{margin-bottom:14px}.field:last-child{margin-bottom:0}.field label{font-size:13px;color:#e8def5;margin-bottom:7px}
+input,textarea,.section select{border:1px solid rgba(180,151,225,.22);border-radius:13px;background:rgba(9,9,16,.62);padding:12px 14px;color:#faf7ff}input:focus,textarea:focus,.section select:focus{border-color:#a77af2;box-shadow:0 0 0 3px rgba(167,122,242,.14)}
+.profile-photo-box{width:112px;height:112px;margin:0 auto 13px;border:3px solid rgba(184,151,244,.45);background:linear-gradient(145deg,#302449,#171321)}
+.photo-button,.album-upload{max-width:260px;margin:0 auto;border-radius:13px;background:linear-gradient(135deg,#7543c6,#a276ed);color:#fff}
+.profile-personal-section{margin-top:5px}.profile-description-section textarea{min-height:110px}
+#genderPreferencesEditor .gender-options label{border-color:rgba(174,143,235,.2);background:rgba(10,9,17,.55);border-radius:12px}
+#interestsSocialSection .section-title h2{color:#eadcff}
+.album-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.album-item{border-radius:14px}.empty-album{padding:24px 10px}
+.actions{position:sticky;bottom:8px;z-index:5;padding:10px;border:1px solid rgba(174,143,235,.2);border-radius:18px;background:rgba(15,13,24,.94);backdrop-filter:blur(14px)}
+.save{border-radius:14px;background:linear-gradient(135deg,#8654d6,#b18af0)!important;color:#fff!important;box-shadow:0 8px 22px rgba(112,66,181,.24)}.cancel{border-radius:14px}
+.location-sharing-card{margin:16px 0 0;border-radius:17px}
+@media(max-width:480px){.page{width:100%}.card{padding:15px}.section{padding:15px}.intro h2{font-size:21px}.profile-photo-box{width:100px;height:100px}.actions{bottom:5px}}
+</style>
+
 </head>
 
 <body>
@@ -503,6 +524,69 @@ button.save,.save { background:linear-gradient(135deg,#b9913d,#f0d88b)!important
 
       <form id="profileForm">
 
+        <!-- FOTO DE PERFIL -->
+
+        <section class="section">
+
+          <div class="section-title">
+
+            <h2>
+              📸 Foto de perfil
+            </h2>
+
+            <p>
+              Esta será la foto principal que aparecerá en tu perfil.
+            </p>
+
+          </div>
+
+
+          <div class="profile-photo-box">
+
+            <img
+              id="profilePhotoPreview"
+              class="hidden"
+              alt="Foto de perfil"
+            >
+
+            <div
+              id="profilePhotoPlaceholder"
+              class="profile-photo-placeholder"
+            >
+              👤
+            </div>
+
+          </div>
+
+
+          <label
+            class="button photo-button"
+            for="profilePhotoInput"
+          >
+            📷 Cambiar foto de perfil
+          </label>
+
+
+          <input
+            id="profilePhotoInput"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            hidden
+          >
+
+
+          <div
+            id="profilePhotoStatus"
+            class="status"
+            aria-live="polite"
+          ></div>
+
+        </section>
+
+
+
+        <section class="section profile-personal-section">
+          <div class="section-title"><h2>01 · Información personal</h2><p>Los datos básicos de tu perfil.</p></div>
         <div class="field">
 
           <label for="nombre">
@@ -581,6 +665,10 @@ button.save,.save { background:linear-gradient(135deg,#b9913d,#f0d88b)!important
         </div>
 
 
+        </section>
+
+        <section class="section profile-description-section">
+          <div class="section-title"><h2>02 · Sobre mí</h2><p>Una breve presentación para que te conozcan.</p></div>
         <div class="field">
 
           <label for="descripcion">
@@ -600,6 +688,8 @@ button.save,.save { background:linear-gradient(135deg,#b9913d,#f0d88b)!important
         </div>
 
 
+
+        </section>
 
         <section class="section gender-preferences" id="genderPreferencesEditor">
           <div class="section-title"><h2>💫 A quién quiero conocer</h2><p>Elegí cómo te identificás y qué personas querés encontrar.</p></div>
@@ -644,64 +734,6 @@ button.save,.save { background:linear-gradient(135deg,#b9913d,#f0d88b)!important
           </div>
         </section>
 
-        <!-- FOTO DE PERFIL -->
-
-        <section class="section">
-
-          <div class="section-title">
-
-            <h2>
-              📸 Foto de perfil
-            </h2>
-
-            <p>
-              Esta será la foto principal que aparecerá en tu perfil.
-            </p>
-
-          </div>
-
-
-          <div class="profile-photo-box">
-
-            <img
-              id="profilePhotoPreview"
-              class="hidden"
-              alt="Foto de perfil"
-            >
-
-            <div
-              id="profilePhotoPlaceholder"
-              class="profile-photo-placeholder"
-            >
-              👤
-            </div>
-
-          </div>
-
-
-          <label
-            class="button photo-button"
-            for="profilePhotoInput"
-          >
-            📷 Cambiar foto de perfil
-          </label>
-
-
-          <input
-            id="profilePhotoInput"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            hidden
-          >
-
-
-          <div
-            id="profilePhotoStatus"
-            class="status"
-            aria-live="polite"
-          ></div>
-
-        </section>
                 <!-- ÁLBUM -->
 
         <section class="section">
