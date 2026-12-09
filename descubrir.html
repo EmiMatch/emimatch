@@ -692,34 +692,62 @@ async function load() {
 
 async function loadNearby() {
   $("status").textContent = "Buscando personas cerca...";
-  const { data: locationEnabled, error: locationError } = await client.rpc("has_my_approx_location");
-  if (locationError || locationEnabled !== true) {
-    $("status").textContent = "Activá tu ubicación aproximada para encontrar gente cerca.";
-    $("profileContainer").innerHTML = '<div class="discover-empty">Para usar Gente cerca, entrá en <strong>Editar perfil</strong> y activá <strong>Usar mi ubicación aproximada</strong>. Tu punto exacto no se muestra.</div>';
-    return;
-  }
-  const [{ data: blockData, error: blockError }, { data: swipeData, error: swipeError }] = await Promise.all([
+  const [
+    { data: myProfile, error: myProfileError },
+    { data: locationEnabled, error: locationError },
+    { data: blockData, error: blockError },
+    { data: swipeData, error: swipeError }
+  ] = await Promise.all([
+    client.from("profiles").select("ciudad,provincia").eq("id", user.id).maybeSingle(),
+    client.rpc("has_my_approx_location"),
     client.from("user_blocks").select("blocked_id").eq("blocker_id", user.id),
     client.from("swipes").select("target_user_id").eq("user_id", user.id)
   ]);
-  if (blockError || swipeError) {
-    console.error("No se pudieron comprobar bloqueos o decisiones:", blockError || swipeError);
+  if (myProfileError || blockError || swipeError) {
+    console.error("No se pudieron cargar los datos de Gente cerca:", myProfileError || blockError || swipeError);
     $("status").textContent = "No se pudieron cargar las personas cercanas.";
     return;
   }
   blocked = (blockData || []).map(row => row.blocked_id);
   swiped = (swipeData || []).map(row => row.target_user_id);
-  const { data, error } = await client.rpc("get_nearby_profiles", { p_radius_km: 50 });
-  if (error) {
-    console.error("Error al buscar gente cerca:", error);
-    $("status").textContent = "No se pudo buscar gente cerca. Probá nuevamente.";
-    $("profileContainer").innerHTML = '<div class="discover-empty">No pudimos cargar esta sección.</div>';
+
+  const merged = new Map();
+  const ownCity = String(myProfile?.ciudad || "").trim();
+  if (ownCity) {
+    const { data: cityProfiles, error: cityError } = await client
+      .from("profiles")
+      .select("id,nombre,edad,ciudad,provincia,foto_url,intereses,gender_identity")
+      .neq("id", user.id)
+      .ilike("ciudad", ownCity)
+      .limit(100);
+    if (cityError) {
+      console.error("No se pudieron cargar perfiles de la misma ciudad:", cityError);
+      $("status").textContent = "No se pudieron cargar las personas de tu ciudad.";
+      return;
+    }
+    (cityProfiles || []).forEach(profile => merged.set(profile.id, profile));
+  }
+
+  if (!locationError && locationEnabled === true) {
+    const { data: nearbyProfiles, error: nearbyError } = await client.rpc("get_nearby_profiles", { p_radius_km: 50 });
+    if (nearbyError) {
+      console.error("Error al buscar gente cerca:", nearbyError);
+      $("status").textContent = "No se pudo buscar gente cerca. Probá nuevamente.";
+      return;
+    }
+    (nearbyProfiles || []).forEach(profile => merged.set(profile.id, profile));
+  }
+
+  if (!ownCity && (locationError || locationEnabled !== true)) {
+    $("status").textContent = "Completá tu ciudad o activá tu ubicación aproximada para encontrar gente cerca.";
+    $("profileContainer").innerHTML = '<div class="discover-empty">Podés completar tu ciudad en <strong>Editar perfil</strong> o activar <strong>Usar mi ubicación aproximada</strong>. La ubicación exacta nunca se muestra.</div>';
     return;
   }
+
   const min = Number($("minAge").value) || 18;
   const max = Number($("maxAge").value) || 100;
   const cityFilter = $("cityFilter").value.trim().toLocaleLowerCase("es-AR");
-  profiles = (data || []).filter(profile => {
+  profiles = [...merged.values()].filter(profile => {
     if (blocked.includes(profile.id) || swiped.includes(profile.id)) return false;
     if (profile.edad != null && (profile.edad < min || profile.edad > max)) return false;
     const place = [profile.ciudad, profile.provincia].filter(Boolean).join(" ").toLocaleLowerCase("es-AR");
@@ -816,7 +844,7 @@ function render() {
             </a>
             <div class="discover-person-main">
               <a class="discover-person-name" href="${esc(profileUrl)}" onclick="openPublicProfile('${profileId}');return false;">${esc(profile.nombre || "Usuario")}${profile.edad ? ", " + esc(profile.edad) : ""}</a>
-              <p class="discover-person-city">⌖ ${esc([profile.ciudad, profile.provincia].filter(Boolean).join(", ") || "Ubicación no indicada")}${activeDiscoverMode === "nearby" && Number.isFinite(Number(profile.distancia_km)) ? " · Aprox. " + esc(profile.distancia_km) + " km" : ""}</p>
+              <p class="discover-person-city">⌖ ${esc([profile.ciudad, profile.provincia].filter(Boolean).join(", ") || "Ubicación no indicada")}${activeDiscoverMode === "nearby" ? (Number.isFinite(Number(profile.distancia_km)) ? " · Aprox. " + esc(profile.distancia_km) + " km" : " · En tu ciudad") : ""}</p>
               <div class="discover-person-interests">${interestMarkup}</div>
             </div>
             <div class="discover-person-actions" aria-label="Acciones para ${esc(profile.nombre)}">
