@@ -198,19 +198,6 @@ body{
 .pass,.block { background:#191919!important;color:#e4c36d!important;border-color:rgba(228,195,109,.28)!important }
 </style>
   <link rel="stylesheet" href="assets/css/premium-refresh.css?v=20261014">
-<style id="emimatch-gender-preferences-discover">
-.gender-preferences{margin:0 0 16px;padding:18px;border:1px solid rgba(228,195,109,.28);border-radius:22px;background:linear-gradient(145deg,#171510,#0d0d0d);box-shadow:0 18px 45px rgba(0,0,0,.28)}
-.gender-preferences h2{margin:0 0 8px;color:#f0d88b;font-size:22px}
-.gender-preferences p{margin:0 0 12px;color:#cfc6b0;font-size:13px;line-height:1.5}
-.gender-preferences .gender-label{display:block;margin:0 0 8px;color:#e7dcc4;font-size:13px}
-.gender-preferences select{width:100%;box-sizing:border-box;margin-bottom:12px;padding:12px;border-radius:12px;border:1px solid rgba(228,195,109,.28);background:#111;color:#f7f3e9}
-.gender-preferences .gender-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.gender-preferences .gender-options label{display:flex;align-items:center;gap:8px;padding:11px;border:1px solid rgba(228,195,109,.2);border-radius:12px;color:#f7f3e9;background:#101010;font-size:13px}
-.gender-preferences input{accent-color:#d8b65b}
-.gender-preferences button{width:100%;margin-top:12px;padding:12px;border:1px solid #e4c36d;border-radius:12px;background:linear-gradient(135deg,#b9913d,#f0d88b);color:#17130a;font-weight:bold;cursor:pointer}
-#genderPreferenceStatus{margin:10px 0 0}
-@media(max-width:600px){.gender-preferences .gender-options{grid-template-columns:1fr}}
-</style>
 <style id="emimatch-discover-signature-design">
 :root{--discover-violet:#8b3dff;--discover-lavender:#c9a5ff;--discover-gold:#f5c451}
 body{background:radial-gradient(ellipse at 50% -10%,rgba(139,61,255,.24),transparent 42%),#08070d!important;color:#f8f5ff!important}
@@ -226,14 +213,6 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(139,61,255,.24),transpa
 #likeQuota.status{margin:0 0 16px;padding:11px 14px;border:1px solid rgba(151,91,255,.22);border-radius:14px;background:rgba(23,15,36,.85);color:#cdb7f4;font-size:12px;line-height:1.45}
 .discover-filters-panel[hidden]{display:none!important}
 .discover-filters-panel{margin-bottom:16px;padding:12px;border:1px solid rgba(151,91,255,.28);border-radius:22px;background:linear-gradient(145deg,#191126,#0e0b15);box-shadow:0 16px 38px rgba(0,0,0,.28)}
-.gender-preferences{margin:0 0 12px!important;padding:14px!important;border:1px solid rgba(151,91,255,.22)!important;border-radius:17px!important;background:rgba(9,7,14,.45)!important;box-shadow:none!important}
-.gender-preferences h2{font-size:17px!important;color:#d7baff!important}
-.gender-preferences p{color:#aaa0bd!important}
-.gender-preferences .gender-label{color:#e6dcf5!important}
-.gender-preferences select,.filters input{background:#0c0913!important;color:#f8f5ff!important;border:1px solid rgba(166,119,255,.28)!important;border-radius:12px!important;min-height:44px}
-.gender-preferences .gender-options label{background:#15101f!important;border-color:rgba(166,119,255,.2)!important;color:#eee5ff!important}
-.gender-preferences input{accent-color:var(--discover-violet)}
-.gender-preferences button,.filters button{background:linear-gradient(135deg,#7127d8,#a85cff)!important;color:#fff!important;border:1px solid rgba(214,180,255,.45)!important;border-radius:13px!important;box-shadow:0 5px 18px rgba(119,49,226,.18)}
 .filters{margin:0!important;padding:12px!important;gap:9px!important;background:transparent!important;border:0!important;box-shadow:none!important}
 .filters input{width:100%;min-width:0;padding:12px!important}
 .filters button{grid-column:1/-1;padding:13px!important}
@@ -322,7 +301,7 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(139,61,255,.24),transpa
       <p>Personas nuevas, conexiones reales.</p>
     </div>
     <button id="toggleFilters" class="discover-filter-toggle" type="button" aria-expanded="false" aria-controls="discoverFiltersPanel">
-      <span aria-hidden="true">☷</span><span>Preferencias</span><span class="filter-chevron" aria-hidden="true">⌄</span>
+      <span aria-hidden="true">☷</span><span>Filtros</span><span class="filter-chevron" aria-hidden="true">⌄</span>
     </button>
   </header>
 
@@ -337,24 +316,6 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(139,61,255,.24),transpa
   </label>
 
   <div id="discoverFiltersPanel" class="discover-filters-panel" hidden>
-    <section id="genderPreferences" class="gender-preferences" aria-labelledby="genderPreferencesTitle">
-      <h2 id="genderPreferencesTitle">Preferencias de conexión</h2>
-      <p>Elegí cómo te identificás y qué personas querés encontrar. Podés cambiarlo cuando quieras.</p>
-      <label class="gender-label" for="genderIdentity">Cómo te identificás</label>
-      <select id="genderIdentity">
-        <option value="">Elegí una opción</option><option value="woman">Mujer</option><option value="man">Hombre</option>
-        <option value="nonbinary">Persona no binaria</option><option value="another">Otra identidad</option><option value="prefer_not_to_say">Prefiero no decirlo</option>
-      </select>
-      <div class="gender-options">
-        <label><input type="checkbox" name="discoverPreferredGenders" value="women"> Mujeres</label>
-        <label><input type="checkbox" name="discoverPreferredGenders" value="men"> Hombres</label>
-        <label><input type="checkbox" name="discoverPreferredGenders" value="nonbinary"> Personas no binarias</label>
-        <label><input type="checkbox" name="discoverPreferredGenders" value="other"> Otras identidades</label>
-      </div>
-      <button id="saveGenderPreferences" type="button">Guardar preferencias</button>
-      <p id="genderPreferenceStatus" aria-live="polite"></p>
-    </section>
-
     <section class="filters" aria-label="Filtros de búsqueda">
       <input id="minAge" type="number" min="18" max="100" placeholder="Edad mínima" aria-label="Edad mínima">
       <input id="maxAge" type="number" min="18" max="100" placeholder="Edad máxima" aria-label="Edad máxima">
@@ -411,7 +372,6 @@ let blocked = [];
 let swiped = [];
 
 let selected = null;
-let currentGenderIdentity = "";
 let currentPreferredGenders = [];
 let activeDiscoverMode = "all";
 
@@ -473,7 +433,6 @@ async function start() {
     user = session.user;
 
     await loadGenderPreferences();
-    $("saveGenderPreferences").addEventListener("click", saveGenderPreferences);
     await refreshLikeQuota();
     await load();
 
@@ -501,53 +460,27 @@ function genderGroup(identity) {
   return "other";
 }
 async function loadGenderPreferences() {
-  const [{ data, error }, { data: preferenceData, error: preferenceError }] = await Promise.all([
-    client.from("profiles").select("gender_identity").eq("id", user.id).maybeSingle(),
-    client.from("user_preferences").select("preferred_genders").eq("user_id", user.id).maybeSingle()
-  ]);
+  const { data: preferenceData, error } = await client
+    .from("user_preferences")
+    .select("preferred_genders")
+    .eq("user_id", user.id)
+    .maybeSingle();
   if (error) throw error;
-  if (preferenceError) throw preferenceError;
+
   const metadata = user.user_metadata || {};
-  currentGenderIdentity = normalizeGenderIdentity(data?.gender_identity || metadata.gender_identity);
-  const source = Array.isArray(preferenceData?.preferred_genders) && preferenceData.preferred_genders.length ? preferenceData.preferred_genders : metadata.preferred_genders;
-  currentPreferredGenders = Array.isArray(source) ? [...new Set(source.filter(value => ["women","men","nonbinary","other"].includes(value)))] : [];
+  const source = Array.isArray(preferenceData?.preferred_genders) && preferenceData.preferred_genders.length
+    ? preferenceData.preferred_genders
+    : metadata.preferred_genders;
+  currentPreferredGenders = Array.isArray(source)
+    ? [...new Set(source.filter(value => ["women","men","nonbinary","other"].includes(value)))]
+    : [];
 
-  // Al primer ingreso, copiamos las respuestas del registro a las tablas de la app.
-  // Así la identidad del perfil también queda disponible para personalizar los resultados de otras personas.
-  if (!data?.gender_identity && currentGenderIdentity) {
-    const { error: identitySyncError } = await client.from("profiles")
-      .upsert({ id: user.id, gender_identity: currentGenderIdentity }, { onConflict: "id" });
-    if (identitySyncError) throw identitySyncError;
-  }
+  // Compatibilidad con cuentas antiguas: conservar la preferencia del registro en la tabla.
   if ((!Array.isArray(preferenceData?.preferred_genders) || preferenceData.preferred_genders.length === 0) && currentPreferredGenders.length > 0) {
-    const { error: preferenceSyncError } = await client.from("user_preferences")
+    const { error: syncError } = await client.from("user_preferences")
       .upsert({ user_id: user.id, preferred_genders: currentPreferredGenders }, { onConflict: "user_id" });
-    if (preferenceSyncError) throw preferenceSyncError;
+    if (syncError) throw syncError;
   }
-
-  $("genderIdentity").value = currentGenderIdentity;
-  document.querySelectorAll('input[name="discoverPreferredGenders"]').forEach(input => { input.checked = currentPreferredGenders.includes(input.value); });
-  if (!currentGenderIdentity || currentPreferredGenders.length === 0) $("genderPreferenceStatus").textContent = "Completá tus preferencias para personalizar los perfiles que ves.";
-}
-async function saveGenderPreferences() {
-  const identity = normalizeGenderIdentity($("genderIdentity").value);
-  const preferred = [...document.querySelectorAll('input[name="discoverPreferredGenders"]:checked')].map(input => input.value);
-  const status = $("genderPreferenceStatus");
-  if (!identity || preferred.length === 0) { status.textContent = "Elegí cómo te identificás y al menos una opción de a quién querés conocer."; return; }
-  const button = $("saveGenderPreferences"); button.disabled = true; status.textContent = "Guardando preferencias...";
-  try {
-    const { error: profileError } = await client.from("profiles").upsert({id:user.id,gender_identity:identity},{onConflict:"id"});
-    if (profileError) throw profileError;
-    const { error: preferencesError } = await client.from("user_preferences").upsert({user_id:user.id,preferred_genders:preferred},{onConflict:"user_id"});
-    if (preferencesError) throw preferencesError;
-    currentGenderIdentity = identity; currentPreferredGenders = preferred;
-    status.textContent = "Preferencias guardadas. Actualizando tus perfiles…";
-    await (activeDiscoverMode === "nearby" ? loadNearby() : load());
-    status.textContent = "Preferencias guardadas correctamente.";
-  } catch (error) {
-    console.error("Error al guardar preferencias de género:", error);
-    status.textContent = "No se pudieron guardar las preferencias. " + (error?.message || "");
-  } finally { button.disabled = false; }
 }
 
 
@@ -1233,7 +1166,7 @@ $("continueBtn").onclick =
 
 
 
-// Abrir/cerrar las preferencias sin ocupar espacio en la pantalla principal.
+// Abrir/cerrar los filtros de búsqueda sin ocupar espacio en la pantalla principal.
 const filterToggle = $("toggleFilters");
 const filterPanel = $("discoverFiltersPanel");
 filterToggle?.addEventListener("click", () => {
