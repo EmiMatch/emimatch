@@ -434,13 +434,24 @@ button.save,.save { background:linear-gradient(135deg,#b9913d,#f0d88b)!important
 </style>
   <link rel="stylesheet" href="assets/css/premium-refresh.css?v=20261014">
 <style id="emimatch-location-editor">
-.location-sharing-card{margin:18px 0;padding:17px;border:1px solid rgba(139,114,255,.28);border-radius:18px;background:linear-gradient(145deg,rgba(33,24,52,.9),rgba(13,12,20,.96));color:#f8f5ff}
-.location-sharing-card h2{margin:0 0 8px;font-size:17px;color:#d7c2ff}
-.location-sharing-card p{font-size:12px;line-height:1.55;color:#c5bad6}
+.location-sharing-card{margin:20px 0;padding:18px;border:1px solid rgba(166,119,255,.25);border-radius:22px;background:linear-gradient(145deg,rgba(31,22,48,.96),rgba(12,10,18,.98));color:#f8f5ff;box-shadow:0 16px 38px rgba(0,0,0,.28)}
+.location-sharing-heading{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.location-sharing-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid rgba(183,145,255,.24);border-radius:13px;background:rgba(126,78,196,.16);font-size:19px}
+.location-sharing-heading h2{margin:0;color:#e4d2ff;font-size:17px;line-height:1.25}
+.location-sharing-optional{margin-left:auto;padding:5px 9px;border:1px solid rgba(166,119,255,.25);border-radius:999px;background:rgba(126,78,196,.12);color:#d9c3ff;font-size:10px;font-weight:800;letter-spacing:.05em;white-space:nowrap}
+.location-sharing-intro{margin:0 0 15px;color:#c9bed8;font-size:13px;line-height:1.5}
+.location-sharing-panel{padding:14px;border:1px solid rgba(166,119,255,.17);border-radius:17px;background:rgba(7,6,12,.36)}
+.location-sharing-panel-title{display:flex;align-items:center;gap:8px;margin:0 0 12px;color:#f0e9fa;font-size:14px;font-weight:750}
+.location-sharing-panel-title span{color:#c5a5ff;font-size:17px}
 .location-sharing-actions{display:flex;gap:9px;flex-wrap:wrap}
-.location-sharing-actions button{flex:1;min-height:42px;padding:10px;border:1px solid rgba(177,124,255,.35);border-radius:12px;background:#251738;color:#f4eaff;font-weight:700}
-.location-sharing-actions button:first-child{background:linear-gradient(135deg,#7127d8,#a85cff);color:#fff}
-@media(max-width:420px){.location-sharing-actions{flex-direction:column}}
+.location-sharing-actions button{flex:1;min-width:0;min-height:44px;padding:11px 12px;border:1px solid rgba(177,124,255,.3);border-radius:13px;background:rgba(44,29,65,.72);color:#e8dcf7;font-size:13px;font-weight:700}
+.location-sharing-actions button:first-child{border-color:rgba(214,180,255,.4);background:linear-gradient(135deg,#7127d8,#a85cff);color:#fff;box-shadow:0 6px 18px rgba(119,49,226,.2)}
+.location-sharing-actions button:focus-visible{outline:2px solid #d7baff;outline-offset:3px}
+#locationSharingStatus{display:flex;align-items:flex-start;gap:8px;margin:12px 0 0;color:#c8bdd7;font-size:12px;line-height:1.5}
+#locationSharingStatus:before{content:"✓";display:grid;place-items:center;flex:0 0 18px;width:18px;height:18px;border-radius:50%;background:rgba(69,176,123,.13);color:#83d8a7;font-weight:800}
+.location-sharing-privacy{display:flex;align-items:flex-start;gap:9px;margin:14px 2px 0;color:#aaa0bb;font-size:11px;line-height:1.45}
+.location-sharing-privacy span{color:#9bd6b0;font-size:15px;line-height:1}
+@media(max-width:420px){.location-sharing-card{padding:15px}.location-sharing-actions{flex-direction:column}.location-sharing-actions button{width:100%}.location-sharing-optional{font-size:9px;padding:5px 7px}}
 </style>
 </head>
 
@@ -532,13 +543,21 @@ button.save,.save { background:linear-gradient(135deg,#b9913d,#f0d88b)!important
         </div>
 
         <section class="location-sharing-card" aria-labelledby="locationSharingTitle">
-          <h2 id="locationSharingTitle">📍 Gente cerca</h2>
-          <p>Si querés, permití que EmiMatch use tu ubicación aproximada para mostrarte personas de zonas próximas. Tu ubicación exacta no se guarda ni se muestra.</p>
-          <div class="location-sharing-actions">
-            <button id="enableApproxLocation" type="button">Usar mi ubicación aproximada</button>
-            <button id="disableApproxLocation" type="button">Desactivar</button>
+          <div class="location-sharing-heading">
+            <span class="location-sharing-icon" aria-hidden="true">📍</span>
+            <h2 id="locationSharingTitle">Gente cerca</h2>
+            <span class="location-sharing-optional">OPCIONAL</span>
           </div>
-          <p id="locationSharingStatus" role="status" aria-live="polite">La ubicación es opcional. También podés completar ciudad y provincia manualmente.</p>
+          <p class="location-sharing-intro">Conocé personas de tu ciudad y de zonas cercanas.</p>
+          <div class="location-sharing-panel">
+            <p class="location-sharing-panel-title"><span aria-hidden="true">⌖</span> Tu ubicación</p>
+            <div class="location-sharing-actions">
+              <button id="enableApproxLocation" type="button">Activar ubicación aproximada</button>
+              <button id="disableApproxLocation" type="button">Desactivar ubicación</button>
+            </div>
+            <p id="locationSharingStatus" role="status" aria-live="polite">La ubicación es opcional. También podés completar ciudad y provincia manualmente.</p>
+          </div>
+          <div class="location-sharing-privacy"><span aria-hidden="true">♧</span><span>Tu ubicación exacta no se muestra a otras personas. Podés desactivarla cuando quieras.</span></div>
         </section>
 
         <div class="field">
