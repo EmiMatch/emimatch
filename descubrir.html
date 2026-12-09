@@ -300,6 +300,11 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(139,61,255,.24),transpa
 @media(max-width:420px){.discover-person-row{gap:9px;padding:10px}.discover-person-photo-link{flex-basis:56px;width:56px;height:56px}.discover-person-name{font-size:14px}.discover-person-open{padding:6px 8px;font-size:11px}.discover-filters-panel .filters{grid-template-columns:1fr}}
 </style>
 
+<style id="emimatch-nearby-location">
+.discover-mode-switch{display:flex;gap:8px;margin:0 0 13px;padding:5px;border:1px solid rgba(166,119,255,.22);border-radius:15px;background:rgba(16,11,24,.86)}
+.discover-mode-switch button{flex:1;min-height:40px;border:1px solid transparent;border-radius:11px;background:transparent;color:#b9accb;font-weight:700;font-size:13px;cursor:pointer}
+.discover-mode-switch button.is-active{background:linear-gradient(135deg,#7127d8,#a85cff);color:#fff;box-shadow:0 5px 18px rgba(119,49,226,.2)}
+</style>
 </head>
 
 <body>
@@ -320,6 +325,11 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(139,61,255,.24),transpa
       <span aria-hidden="true">☷</span><span>Preferencias</span><span class="filter-chevron" aria-hidden="true">⌄</span>
     </button>
   </header>
+
+  <div class="discover-mode-switch" role="group" aria-label="Tipo de búsqueda">
+    <button id="showAllPeople" class="is-active" type="button" aria-pressed="true">Descubrir</button>
+    <button id="showNearbyPeople" type="button" aria-pressed="false">Gente cerca</button>
+  </div>
 
   <label class="discover-search" for="nameCitySearch">
     <span aria-hidden="true">⌕</span>
@@ -403,6 +413,7 @@ let swiped = [];
 let selected = null;
 let currentGenderIdentity = "";
 let currentPreferredGenders = [];
+let activeDiscoverMode = "all";
 
 const $ = id => document.getElementById(id);
 
@@ -622,7 +633,7 @@ async function load() {
   let query = client
     .from("profiles")
     .select(
-      "id,nombre,edad,ciudad,descripcion,foto_url,intereses,gender_identity"
+      "id,nombre,edad,ciudad,provincia,descripcion,foto_url,intereses,gender_identity"
     )
     .neq("id", user.id)
     .gte("edad", min)
@@ -679,6 +690,49 @@ async function load() {
    ACTUALIZAR CUOTA DE ME GUSTA
 ========================= */
 
+async function loadNearby() {
+  $("status").textContent = "Buscando personas cerca...";
+  const { data: locationEnabled, error: locationError } = await client.rpc("has_my_approx_location");
+  if (locationError || locationEnabled !== true) {
+    $("status").textContent = "Activá tu ubicación aproximada para encontrar gente cerca.";
+    $("profileContainer").innerHTML = '<div class="discover-empty">Para usar Gente cerca, entrá en <strong>Editar perfil</strong> y activá <strong>Usar mi ubicación aproximada</strong>. Tu punto exacto no se muestra.</div>';
+    return;
+  }
+  const [{ data: blockData, error: blockError }, { data: swipeData, error: swipeError }] = await Promise.all([
+    client.from("user_blocks").select("blocked_id").eq("blocker_id", user.id),
+    client.from("swipes").select("target_user_id").eq("user_id", user.id)
+  ]);
+  if (blockError || swipeError) {
+    console.error("No se pudieron comprobar bloqueos o decisiones:", blockError || swipeError);
+    $("status").textContent = "No se pudieron cargar las personas cercanas.";
+    return;
+  }
+  blocked = (blockData || []).map(row => row.blocked_id);
+  swiped = (swipeData || []).map(row => row.target_user_id);
+  const { data, error } = await client.rpc("get_nearby_profiles", { p_radius_km: 50 });
+  if (error) {
+    console.error("Error al buscar gente cerca:", error);
+    $("status").textContent = "No se pudo buscar gente cerca. Probá nuevamente.";
+    $("profileContainer").innerHTML = '<div class="discover-empty">No pudimos cargar esta sección.</div>';
+    return;
+  }
+  const min = Number($("minAge").value) || 18;
+  const max = Number($("maxAge").value) || 100;
+  const cityFilter = $("cityFilter").value.trim().toLocaleLowerCase("es-AR");
+  profiles = (data || []).filter(profile => {
+    if (blocked.includes(profile.id) || swiped.includes(profile.id)) return false;
+    if (profile.edad != null && (profile.edad < min || profile.edad > max)) return false;
+    const place = [profile.ciudad, profile.provincia].filter(Boolean).join(" ").toLocaleLowerCase("es-AR");
+    if (cityFilter && !place.includes(cityFilter)) return false;
+    const identity = normalizeGenderIdentity(profile.gender_identity);
+    if (!identity || identity === "prefer_not_to_say" || currentPreferredGenders.length === 0) return true;
+    return currentPreferredGenders.includes(genderGroup(identity));
+  });
+  index = 0;
+  await refreshLikeQuota();
+  render();
+}
+
 async function refreshLikeQuota() {
   const quotaEl = $("likeQuota");
   if (!quotaEl || !client || !user) return;
@@ -725,8 +779,9 @@ function render() {
   const visibleProfiles = profiles.filter(profile => {
     const name = String(profile.nombre || "").toLocaleLowerCase("es-AR");
     const city = String(profile.ciudad || "").toLocaleLowerCase("es-AR");
+    const province = String(profile.provincia || "").toLocaleLowerCase("es-AR");
     const interests = String(profile.intereses || "").toLocaleLowerCase("es-AR");
-    const matchesSearch = !searchTerm || name.includes(searchTerm) || city.includes(searchTerm);
+    const matchesSearch = !searchTerm || name.includes(searchTerm) || city.includes(searchTerm) || province.includes(searchTerm);
     const matchesInterest = !interestTerm || interests.includes(interestTerm);
     return matchesSearch && matchesInterest;
   });
@@ -742,7 +797,7 @@ function render() {
 
   container.innerHTML = `
     <div class="discover-results-heading">
-      <h2>Personas para conocer</h2>
+      <h2>${activeDiscoverMode === "nearby" ? "Gente cerca" : "Personas para conocer"}</h2>
       <span>${visibleProfiles.length} resultados</span>
     </div>
     <div class="discover-list">
@@ -761,7 +816,7 @@ function render() {
             </a>
             <div class="discover-person-main">
               <a class="discover-person-name" href="${esc(profileUrl)}" onclick="openPublicProfile('${profileId}');return false;">${esc(profile.nombre || "Usuario")}${profile.edad ? ", " + esc(profile.edad) : ""}</a>
-              <p class="discover-person-city">⌖ ${esc(profile.ciudad || "Ubicación no indicada")}</p>
+              <p class="discover-person-city">⌖ ${esc([profile.ciudad, profile.provincia].filter(Boolean).join(", ") || "Ubicación no indicada")}${activeDiscoverMode === "nearby" && Number.isFinite(Number(profile.distancia_km)) ? " · Aprox. " + esc(profile.distancia_km) + " km" : ""}</p>
               <div class="discover-person-interests">${interestMarkup}</div>
             </div>
             <div class="discover-person-actions" aria-label="Acciones para ${esc(profile.nombre)}">
@@ -1164,7 +1219,19 @@ filterToggle?.addEventListener("click", () => {
    FILTROS
 ========================= */
 
-$("filterBtn").onclick = () => { load(); };
+$("filterBtn").onclick = () => { activeDiscoverMode === "nearby" ? loadNearby() : load(); };
+$("showAllPeople").addEventListener("click", () => {
+  activeDiscoverMode = "all";
+  $("showAllPeople").classList.add("is-active"); $("showNearbyPeople").classList.remove("is-active");
+  $("showAllPeople").setAttribute("aria-pressed", "true"); $("showNearbyPeople").setAttribute("aria-pressed", "false");
+  load();
+});
+$("showNearbyPeople").addEventListener("click", () => {
+  activeDiscoverMode = "nearby";
+  $("showNearbyPeople").classList.add("is-active"); $("showAllPeople").classList.remove("is-active");
+  $("showNearbyPeople").setAttribute("aria-pressed", "true"); $("showAllPeople").setAttribute("aria-pressed", "false");
+  loadNearby();
+});
 $("nameCitySearch").addEventListener("input", render);
 $("interestFilter").addEventListener("input", render);
 
