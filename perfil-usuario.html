@@ -916,7 +916,7 @@
 
       const { data, error } = await supabase
         .from("profiles")
-        .select("id,nombre,edad,ciudad,descripcion,foto_url,intereses")
+        .select("id,nombre,edad,ciudad,provincia,descripcion,foto_url,intereses")
         .eq("id", id)
         .maybeSingle();
 
@@ -930,8 +930,8 @@
         (data.edad ? ", " + data.edad : "");
 
       $("location").textContent =
-        data.ciudad
-          ? "📍 " + data.ciudad
+        data.ciudad || data.provincia
+          ? "📍 " + [data.ciudad, data.provincia].filter(Boolean).join(", ")
           : "📍 Ubicación no indicada";
 
       $("description").textContent =
