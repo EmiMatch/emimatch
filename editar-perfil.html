@@ -474,6 +474,49 @@ input,textarea,.section select{border:1px solid rgba(180,151,225,.22);border-rad
 @media(max-width:480px){.page{width:100%}.card{padding:15px}.section{padding:15px}.intro h2{font-size:21px}.profile-photo-box{width:100px;height:100px}.actions{bottom:5px}}
 </style>
 
+<style id="emimatch-minimal-profile-editor">
+/* Alternativa minimalista violeta/lavanda. Solo presentación; IDs y lógica permanecen intactos. */
+:root{--bg:#10101a;--primary:#7c5cff;--primary-2:#a276ed;--muted:#b9b5c8}
+body{padding:16px 13px 38px;background:radial-gradient(circle at 8% 0%,rgba(124,92,255,.16),transparent 34%),#10101a;color:#f8f6ff}
+.page{width:min(100%,620px);max-width:620px}.topbar{margin-bottom:14px}.topbar h1{font-size:21px;font-weight:750;letter-spacing:-.025em}.back{color:#c7b5ff;font-size:14px}
+#editor.card{padding:clamp(15px,3vw,23px);border:1px solid rgba(199,181,255,.13);border-radius:25px;background:linear-gradient(155deg,#191725,#12121d);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.profile-eyebrow{display:inline-block;margin-bottom:8px;color:#bca6ff;font-size:10px;font-weight:850;letter-spacing:.14em}
+.intro{margin:0 0 18px;padding:0 2px 3px}.intro h2{margin:0 0 6px;color:#fff;font-size:25px;letter-spacing:-.045em}.intro p{color:#b9b5c8;font-size:13px}
+.profile-hero{display:grid;grid-template-columns:94px minmax(0,1fr);align-items:center;gap:15px;margin:0 0 18px;padding:15px;border:1px solid rgba(199,181,255,.13);border-radius:19px;background:rgba(33,30,44,.78)}
+.profile-hero .profile-photo-box{grid-row:1;width:88px;height:88px;margin:0;border:2px solid rgba(199,181,255,.38);background:#302641}
+.profile-photo-placeholder{font-size:33px}.profile-hero-copy{min-width:0}.profile-hero-copy strong{font-size:14px;color:#fff}.profile-hero-copy p{margin:4px 0 9px;color:#b9b5c8;font-size:11px;line-height:1.4}
+.profile-hero .photo-button{width:auto;max-width:none;min-height:36px;margin:0;padding:9px 12px;border-radius:11px;font-size:11px}
+.profile-hero #profilePhotoStatus{grid-column:1/-1;margin:0;min-height:0}
+.section{margin-top:12px;padding:16px;border:1px solid rgba(199,181,255,.11);border-radius:18px;background:rgba(33,30,44,.58);box-shadow:none}
+.section-title{margin-bottom:13px}.section-title h2{margin:0 0 5px;color:#eee7ff;font-size:15px;font-weight:780;letter-spacing:-.015em}.section-title p{color:#aaa4ba;font-size:11px;line-height:1.45}
+.field{margin-bottom:11px}.field label{margin-bottom:6px;color:#d8d1e5;font-size:12px;font-weight:650}
+input,textarea,.section select{min-height:43px;padding:11px 12px;border:1px solid rgba(199,181,255,.14);border-radius:12px;background:#211e2c!important;color:#faf8ff!important;font-size:13px}
+input::placeholder,textarea::placeholder{color:#888397}input:focus,textarea:focus,.section select:focus{border-color:#9b7cff;box-shadow:0 0 0 3px rgba(124,92,255,.13)}
+.help{margin-top:5px;color:#9690a5;font-size:10px}
+.profile-personal-section{display:grid;grid-template-columns:1fr 1fr;column-gap:11px;align-items:start}
+.profile-personal-section>.section-title,.profile-personal-section>.location-sharing-card{grid-column:1/-1}
+.profile-personal-section>.field{min-width:0}.profile-personal-section>.field:nth-of-type(4){grid-column:1/-1}
+.location-sharing-card{margin:3px 0 5px;padding:14px;border:1px solid rgba(166,119,255,.17);border-radius:15px;background:#252039;box-shadow:none}
+.location-sharing-heading{gap:8px}.location-sharing-icon{width:34px;height:34px;flex-basis:34px}.location-sharing-heading h2{font-size:14px}
+.location-sharing-intro{margin-bottom:11px;font-size:11px}.location-sharing-panel{padding:11px;border-radius:13px}.location-sharing-panel-title{font-size:12px;margin-bottom:9px}
+.location-sharing-actions{display:flex;gap:7px}.location-sharing-actions button{min-height:39px;padding:8px;border-radius:11px;font-size:11px}.location-sharing-actions button:first-child{background:linear-gradient(135deg,#7c5cff,#a276ed)}
+#locationSharingStatus{font-size:10px}.location-sharing-privacy{font-size:10px;margin-top:10px}
+.profile-description-section textarea{min-height:94px}
+#genderPreferencesEditor .gender-options{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#genderPreferencesEditor .gender-options label{display:flex;align-items:center;gap:7px;margin:0;padding:10px;border:1px solid rgba(199,181,255,.13);border-radius:11px;background:#211e2c;color:#d8d1e5;font-size:11px}
+#genderPreferencesEditor input[type=checkbox]{width:15px;min-height:15px;margin:0;accent-color:#8b6cff}
+#genderPreferencesEditor select{width:100%}
+#interestsSocialSection .section-title h2,#socialLinksSection .section-title h2{color:#eee7ff}
+.album-head{margin-bottom:10px}.album-count{padding:6px 9px;background:#302641;color:#d7c5ff;font-size:10px}
+.album-upload{max-width:none;min-height:43px;margin:0;border:1px solid rgba(199,181,255,.18);border-radius:12px;background:#29213e;color:#d7c5ff;font-size:12px}
+.album-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:11px}.album-item{border:1px solid rgba(199,181,255,.14);border-radius:12px}.empty-album{padding:20px 8px;color:#aaa4ba;font-size:11px}
+.actions{position:static;display:grid;gap:8px;margin-top:16px;padding:0;border:0;background:transparent;backdrop-filter:none}
+.save{min-height:48px;border:0;border-radius:13px;background:linear-gradient(135deg,#7c5cff,#a276ed)!important;color:#fff!important;font-size:13px;box-shadow:0 8px 20px rgba(124,92,255,.2)}
+.cancel{min-height:42px;border:1px solid rgba(199,181,255,.14);border-radius:12px;background:#211e2c;color:#c9c2d8;font-size:12px}
+.status{font-size:12px}
+@media(max-width:420px){body{padding:12px 10px 28px}.profile-personal-section{column-gap:8px}.section{padding:13px}.profile-hero{padding:12px;grid-template-columns:78px minmax(0,1fr);gap:11px}.profile-hero .profile-photo-box{width:76px;height:76px}.profile-hero-copy p{font-size:10px}.profile-hero .photo-button{font-size:10px;padding:8px 9px}.location-sharing-actions{flex-direction:row}.location-sharing-actions button{width:auto}.topbar h1{font-size:19px}}
+@media(max-width:350px){#genderPreferencesEditor .gender-options{grid-template-columns:1fr}.profile-personal-section{grid-template-columns:1fr}.profile-personal-section>.field,.profile-personal-section>.field:nth-of-type(4){grid-column:1}}
+</style>
 </head>
 
 <body>
@@ -510,80 +553,28 @@ input,textarea,.section select{border:1px solid rgba(180,151,225,.22);border-rad
     >
 
       <div class="intro">
-
-        <h2>
-          Personalizá tu perfil
-        </h2>
-
-        <p>
-          Actualizá la información que otras personas podrán ver en EmiMatch.
-        </p>
-
+        <span class="profile-eyebrow">EMIMATCH · MI ESPACIO</span>
+        <h2>Tu perfil, tu esencia.</h2>
+        <p>Actualizá lo que querés compartir con los demás.</p>
       </div>
 
 
       <form id="profileForm">
 
-        <!-- FOTO DE PERFIL -->
-
-        <section class="section">
-
-          <div class="section-title">
-
-            <h2>
-              📸 Foto de perfil
-            </h2>
-
-            <p>
-              Esta será la foto principal que aparecerá en tu perfil.
-            </p>
-
-          </div>
-
-
+        <!-- FOTO PRINCIPAL -->
+        <section class="profile-hero" aria-label="Foto principal del perfil">
           <div class="profile-photo-box">
-
-            <img
-              id="profilePhotoPreview"
-              class="hidden"
-              alt="Foto de perfil"
-            >
-
-            <div
-              id="profilePhotoPlaceholder"
-              class="profile-photo-placeholder"
-            >
-              👤
-            </div>
-
+            <img id="profilePhotoPreview" class="hidden" alt="Foto de perfil">
+            <div id="profilePhotoPlaceholder" class="profile-photo-placeholder">👤</div>
           </div>
-
-
-          <label
-            class="button photo-button"
-            for="profilePhotoInput"
-          >
-            📷 Cambiar foto de perfil
-          </label>
-
-
-          <input
-            id="profilePhotoInput"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            hidden
-          >
-
-
-          <div
-            id="profilePhotoStatus"
-            class="status"
-            aria-live="polite"
-          ></div>
-
+          <div class="profile-hero-copy">
+            <strong>Tu foto principal</strong>
+            <p>Es la imagen que aparecerá primero en tu perfil.</p>
+            <label class="button photo-button" for="profilePhotoInput">📷 Cambiar fotografía</label>
+          </div>
+          <input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+          <div id="profilePhotoStatus" class="status" aria-live="polite"></div>
         </section>
-
-
 
         <section class="section profile-personal-section">
           <div class="section-title"><h2>01 · Información personal</h2><p>Los datos básicos de tu perfil.</p></div>
@@ -692,7 +683,7 @@ input,textarea,.section select{border:1px solid rgba(180,151,225,.22);border-rad
         </section>
 
         <section class="section gender-preferences" id="genderPreferencesEditor">
-          <div class="section-title"><h2>💫 A quién quiero conocer</h2><p>Elegí cómo te identificás y qué personas querés encontrar.</p></div>
+          <div class="section-title"><h2>03 · A quién quiero conocer</h2><p>Elegí cómo te identificás y qué personas querés encontrar.</p></div>
           <div class="field"><label for="genderIdentity">Mi identidad de género</label>
             <select id="genderIdentity"><option value="">Elegí una opción</option><option value="woman">Mujer</option><option value="man">Hombre</option><option value="nonbinary">Persona no binaria</option><option value="another">Otra identidad</option><option value="prefer_not_to_say">Prefiero no decirlo</option></select>
           </div>
@@ -702,35 +693,34 @@ input,textarea,.section select{border:1px solid rgba(180,151,225,.22);border-rad
           </div>
         </section>
 
-        <section class="section" id="interestsSocialSection">
+        <section class="section compact-section" id="interestsSocialSection">
           <div class="section-title">
-            <h2>✨ Mis intereses</h2>
+            <h2>04 · Mis intereses</h2>
             <p>Elegí o escribí lo que te gusta. Separá cada interés con una coma.</p>
           </div>
           <div class="field">
             <label for="intereses">Intereses</label>
-            <input id="intereses" type="text" maxlength="300"
-              placeholder="Música, viajes, películas, cocina...">
+            <input id="intereses" type="text" maxlength="300" placeholder="Música, viajes, películas, cocina...">
             <div class="help">Ejemplo: música, viajar, series, mascotas.</div>
           </div>
-          <div class="section-title" style="margin-top:22px;">
-            <h2>🌐 Mis redes sociales</h2>
+        </section>
+
+        <section class="section compact-section social-section" id="socialLinksSection">
+          <div class="section-title">
+            <h2>05 · Mis redes sociales</h2>
             <p>Opcional. Agregá un enlace o tu usuario para que puedan encontrarte.</p>
           </div>
           <div class="field">
             <label for="facebook">Facebook</label>
-            <input id="facebook" type="text" maxlength="200" autocomplete="url"
-              placeholder="Tu usuario o enlace de Facebook">
+            <input id="facebook" type="text" maxlength="200" autocomplete="url" placeholder="Tu usuario o enlace de Facebook">
           </div>
           <div class="field">
             <label for="instagram">Instagram</label>
-            <input id="instagram" type="text" maxlength="200" autocomplete="url"
-              placeholder="@tuusuario o enlace de Instagram">
+            <input id="instagram" type="text" maxlength="200" autocomplete="url" placeholder="@tuusuario o enlace de Instagram">
           </div>
-          <div class="field" style="margin-bottom:0;">
+          <div class="field">
             <label for="twitter">Twitter / X</label>
-            <input id="twitter" type="text" maxlength="200" autocomplete="url"
-              placeholder="@tuusuario o enlace de X">
+            <input id="twitter" type="text" maxlength="200" autocomplete="url" placeholder="@tuusuario o enlace de X">
           </div>
         </section>
 
@@ -743,7 +733,7 @@ input,textarea,.section select{border:1px solid rgba(180,151,225,.22);border-rad
             <div class="section-title" style="margin:0;">
 
               <h2>
-                🖼️ Mi álbum
+                06 · Mi álbum
               </h2>
 
               <p>
